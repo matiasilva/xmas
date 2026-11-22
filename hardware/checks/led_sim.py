@@ -109,12 +109,14 @@ def build(board, pin_state, pin1_on_pad):
             nodes[net] = 'n%d' % len(nodes)
         return nodes[net]
 
-    bt, sw1 = board['BT1'], board['SW1']
+    bt = board['BT1']
     lines = ['* generated from tree.kicad_pcb',
              'Vbat batt 0 %g' % VBAT,
-             'Rbat batt %s %g' % (node(bt.net('1')), RBAT),
-             '* slide switch closed between pads 2 and 3',
-             'Rsw1 %s %s 0.01' % (node(sw1.net('2')), node(sw1.net('3')))]
+             'Rbat batt %s %g' % (node(bt.net('1')), RBAT)]
+    if 'SW1' in board.footprints:
+        sw1 = board['SW1']
+        lines += ['* slide switch closed between pads 2 and 3',
+                  'Rsw1 %s %s 0.01' % (node(sw1.net('2')), node(sw1.net('3')))]
     if node(bt.net('2')) != '0':
         raise ValueError('battery negative is not on GND')
     for ref in board.refs('R'):

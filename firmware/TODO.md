@@ -15,13 +15,13 @@ Source of truth is `hardware/tree.kicad_sch`. The PCB (`hardware/tree.kicad_pcb`
 
 - **MCU:** Puya PY32F002BF15U6 (Cortex-M0+, 24 KB flash, 3 KB RAM, QFN-20).
   Datasheet: https://download.py32.org/Datasheet/en/PY32F002B_Datasheet_V1.8.pdf
-- **Supply:** CR2032 through slide switch SW1 to VCC. 100 nF decoupling (C1). No regulator.
+- **Supply:** CR2032 wired straight to VCC, with no power switch. 100 nF decoupling (C1). No regulator. The MCU is powered whenever a cell is fitted, so "off" is a firmware state.
 - **LEDs:** active low. Anode to VCC through 1.2 kΩ, cathode to the MCU pin. The pin sinks current, so PWM output polarity must be inverted (pin low = LED on).
   - D1: orange, CT-1608UOC-P6-0H, top of the tree (the "star")
   - D2-D6: red, CT-1608URC-P6-0H
 - **Programming:** SWD on J1: 1 GND, 2 VCC, 3 SWDIO, 4 SWCLK, 5 NRST. J1 is five surface pads on the back of the trunk (2x3 grid at 2.54 mm, position 6 absent), meant for a spring-pin clip. There are no holes, so a header cannot be soldered in.
 - **Button:** SW2, a tactile push button (XUNPU TS-1088-AR02016, LCSC C720477) from PA6 (pin 19) to GND, net `BTN`. Active low. There is no external pull-up or debounce capacitor, so the firmware must enable the internal pull-up and debounce.
-- **Slide switch** SW1 remains as the hard power switch.
+- **No power switch.** The button SW2 is the only control. The only way to cut power completely is to remove the cell.
 
 ### Pin map
 
@@ -62,8 +62,19 @@ Other pins:
 - **Proposed:** keep the animation update cheap: integer maths and lookup tables, a few tens of updates per second. At 32.768 kHz the CPU has only about 32,000 cycles per second in total.
 - **Proposed:** when nothing is displayed, enter Stop mode with the low-power regulator selected. Datasheet typical is 1.5 µA; with the main regulator it is 75 µA, so the regulator setting matters.
 - **Proposed:** brown-out reset off or at its lowest level. The LEDs fade out near 2 V anyway; the MCU runs down to 1.7 V.
-- **Proposed:** auto-off after a few hours of running (enter Stop until the slide switch is cycled), in case it is left on.
+- **Proposed:** auto-off after a few hours of running (enter the off state described under "Power on and off"), in case it is left on.
 - **Proposed:** stay on the fast oscillator for one to two seconds after reset before dropping to low-power clocking, so a debug probe can connect and reflash. Connecting under reset via NRST is the fallback.
+
+### Power on and off
+
+- **Decided:** there is no power switch. A long press of the button turns the badge on; a long press turns it off.
+- "Off" means all LEDs off and the MCU in Stop mode with the low-power regulator, waiting for a pin interrupt on PA6. Datasheet typical is 1.5 uA, which a CR2032 can sustain for years.
+- On a button interrupt in the off state, wake, confirm the button stays held for the long-press time, then start. If it is released early, go straight back to Stop. This keeps a knock in a pocket from turning it on.
+- **Proposed:** long press of about 1 to 1.5 seconds. A short press while on advances the pattern.
+- **Proposed:** fitting a cell (power-on reset) should start in the off state, so a badge does not light up in storage or the post.
+- Nothing can cut power if the firmware hangs with LEDs lit, so keep the path to Stop simple and consider the watchdog (IWDG runs in Stop at about 1.7 uA).
+- **Hardware consequence:** an unprogrammed MCU does not sleep. Do not fit a cell until the board has firmware.
+- **Hardware consequence:** a sleeping MCU does not answer a debug probe. Connect under reset using NRST on J1.
 
 ### Patterns
 
@@ -78,10 +89,10 @@ The pattern set is **not decided**. Candidates, with estimated average duty per 
 | Steady glow | All on at half perceived brightness | 25% |
 
 - **Proposed:** cap peak duty (for example at 50%) to save power and to leave headroom for voltage compensation.
-- **Decided:** an onboard button cycles through the animations, one step per press.
+- **Decided:** an onboard button cycles through the animations, one step per short press. A long press is on/off (see "Power on and off").
 - Enable the internal pull-up on PA6 and debounce in firmware (a few tens of milliseconds).
-- **Proposed:** include an "off" step in the cycle: all LEDs off and the MCU in Stop mode, woken by the button through a pin interrupt. The pull-up draws current only while the button is held.
-- **Proposed:** the auto-off timeout also lands in that off state, so a press wakes it again.
+- The internal pull-up draws current only while the button is held.
+- **Proposed:** the auto-off timeout lands in the same off state as a long press, so a long press wakes it again.
 - **Open:** whether the selected pattern should be remembered across a power cycle (would need a value stored in flash).
 
 ### Cell voltage compensation
