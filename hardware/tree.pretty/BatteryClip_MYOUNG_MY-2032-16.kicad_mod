@@ -3,7 +3,7 @@
 	(generator "pcbnew")
 	(generator_version "10.0")
 	(layer "F.Cu")
-	(descr "CR2032 SMT battery clip, MYOUNG MY-2032-16 (LCSC C2902340). Pad 1 = clip (+), pad 2 = bare contact under the cell (-)")
+	(descr "CR2032 SMT battery clip, MYOUNG MY-2032-16 (LCSC C2902340). Pad 1 = clip (+), pad 2 = bare contact under the cell (-). Tab lands 3.0 x 5.2 mm and 3.0 x 7.6 mm per the MYOUNG drawing")
 	(tags "battery clip CR2032 coin cell")
 	(property "Reference" "REF**"
 		(at 0 -6.2 0)
@@ -124,14 +124,14 @@
 	)
 	(pad "1" smd rect
 		(at -11.45 0)
-		(size 3 3.5)
+		(size 3 5.2)
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(thermal_bridge_angle 45)
 		(uuid "aa4b2b52-ed21-490e-b974-27259250da2a")
 	)
 	(pad "1" smd rect
 		(at 11.45 0)
-		(size 3 5)
+		(size 3 7.6)
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(thermal_bridge_angle 45)
 		(uuid "51416868-1640-4c09-bfbf-e0ff6f6a7646")
