@@ -12,3 +12,6 @@ __pycache__/
 
 # Fabrication Toolkit output
 production/
+
+# macOS
+.DS_Store
