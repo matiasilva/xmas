@@ -15,7 +15,7 @@ Source of truth is `hardware/tree.kicad_sch`. The PCB (`hardware/tree.kicad_pcb`
 
 - **MCU:** Puya PY32F002BF15U6 (Cortex-M0+, 24 KB flash, 3 KB RAM, QFN-20).
   Datasheet: https://download.py32.org/Datasheet/en/PY32F002B_Datasheet_V1.8.pdf
-- **Supply:** CR2032 wired straight to VCC, with no power switch. 100 nF decoupling (C1). No regulator. The MCU is powered whenever a cell is fitted, so "off" is a firmware state.
+- **Supply:** CR2032 wired straight to VCC, with no power switch. 100 nF decoupling (C1) plus 4.7 µF bulk (C2), as in the datasheet's power supply scheme. No regulator. The MCU is powered whenever a cell is fitted, so "off" is a firmware state.
 - **LEDs:** active low. Anode to VCC through 1.2 kΩ, cathode to the MCU pin. The pin sinks current, so PWM output polarity must be inverted (pin low = LED on).
   - D1: orange, CT-1608UOC-P6-0H, top of the tree (the "star")
   - D2-D6: red, CT-1608URC-P6-0H
