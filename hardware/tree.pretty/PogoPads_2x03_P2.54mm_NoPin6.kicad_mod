@@ -66,8 +66,8 @@
 	(attr smd exclude_from_pos_files)
 	(duplicate_pad_numbers_are_jumpers no)
 	(fp_rect
-		(start -1.77 -1.77)
-		(end 4.32 6.85)
+		(start -1.1 -1.1)
+		(end 3.64 6.18)
 		(stroke
 			(width 0.05)
 			(type solid)
@@ -142,6 +142,7 @@
 		(size 1.7 1.7)
 		(layers "F.Cu" "F.Mask")
 		(remove_unused_layers no)
+		(zone_connect 2)
 		(uuid "f614d154-d2d5-4bad-b9d0-834a507e8a26")
 	)
 	(pad "2" smd circle
