@@ -1,9 +1,45 @@
 # Firmware TODO
 
 Requirements for the Christmas tree board firmware, gathered on 2026-11-22.
-No firmware exists yet: this directory holds only this file, and no toolchain or build setup has been chosen. Firmware source belongs here, in `firmware/`.
+
+**Status, 2026-11-30:** a first complete firmware is in this directory (`main.c`, bare metal, GCC, flashed with pyocd; see the `Makefile`) and is running on the prototype. See "Implemented" below for what it does, what was checked on the board and what was not. The sections after that are the original requirements and are kept for reference; where they say Proposed or Unverified, "Implemented" has the current state.
 
 Items are marked **Decided** (agreed with the owner), **Proposed** (suggested, not yet agreed) or **Unverified** (needs checking on hardware or against the datasheet). Do not treat Proposed items as requirements without asking.
+
+## Implemented
+
+Agreed with the owner on 2026-11-30: all five candidate patterns, in the order Twinkle, Cascade, Breathing, Star heartbeat, Steady glow; every Proposed item under PWM, Power and Power on/off adopted as written, with a 4 hour auto-off and a 1.2 s long press; cell voltage compensation left out.
+
+What the firmware does:
+
+- Off state after reset. Long press (1.2 s) turns on, short press steps the pattern, long press turns off, auto-off after 4 hours without a press. The selected pattern is kept in RAM, so it survives off/on but not a cell change.
+- 128 Hz PWM from the 32.768 kHz LSI, 32 animation frames per second, gamma table, peak duty capped at 50%.
+- D2, D3 and D6 light in the first half of each PWM period, D1, D4 and D5 in the second half, so by design at most three LEDs draw current at once.
+- Sleep between frames; Stop with the low-power regulator and LSI off when off.
+- About 1.5 s on the fast clock after every reset, for the debug probe.
+- Any fault or unexpected interrupt resets the MCU, which comes back up off.
+
+Checked on the prototype through the debug probe (pin levels and registers, not by eye and not with a current meter):
+
+- The pin map and AF numbers in the table below are correct, including TIM1 CH4 driving both PA7 and PB1.
+- Inverted polarity and per-channel duty: measured pin duty matched the programmed duty on every LED pin.
+- Frame rate: 32.0 frames per second with no probe attached. The CPU is asleep about 80% of the time.
+- On/off, short press, long press, pattern order and auto-off, with the probe standing in for the button by switching PA6's pull-up to a pull-down.
+
+Not checked:
+
+- **How it looks.** Nobody has watched the patterns. Speeds and brightness are first guesses.
+- **Current** in any state. No measurement was possible.
+- **The real button**, including bounce.
+- Whether the two PWM halves really never overlap (TIM1 and TIM14 are started a few clock cycles apart).
+
+Found on the prototype:
+
+- **Flash sleep is not used.** With `FLASH_STCR.SLEEP_EN` set, the MCU locked up (Cortex-M lockup, no recovery without a reset) when entering Stop and when switching from LSI back to HSI. It ran fine in Sleep on LSI. The Sleep-mode figure of 85 µA in the datasheet assumes flash sleep, so expect more.
+- **The low-power regulator must be selected before every Stop.** The MCU clears `PWR_CR1.LPR` on wake-up.
+- **Power-cycle the board after using a debug probe.** pyocd sets `DBGMCU_CR.DBG_STOP` on connect, it survives resets, and it keeps clocks running in Stop. While it is set, an idle debug session also stalls the frame tick.
+- **Flashing** needs a slow SWD clock (200 kHz) and connect-under-reset; `make flash` does both.
+- The watchdog is not used: it cannot be stopped once started and would roughly double the off-state current.
 
 ## Goal
 
@@ -40,7 +76,7 @@ Other pins:
 - Button input = PA6 (19), see above.
 - Unused, no-connect: PA3, PA4, PB0, PB3, PB4, PB5, PB7, PC1. Leave in analog mode (the reset default).
 
-**Unverified:** the AF numbers were read from a garbled text extraction of the datasheet's alternate-function tables. Confirm each against the datasheet or the vendor headers before relying on them.
+The AF numbers were confirmed on the prototype on 2026-11-30.
 
 ## Requirements
 
@@ -123,8 +159,8 @@ Calculated from datasheets and a simple discharge model, not measured.
 
 ## First steps for whoever picks this up
 
-1. Ask the owner which patterns they want, and in what order the button should cycle them.
-2. Choose a toolchain and project layout. None has been chosen. Common options for this MCU family are GCC with the vendor HAL/LL libraries, flashed over SWD.
-3. Bring-up test: all six LEDs on hardware PWM at a fixed duty, confirming the pin map, AF numbers, inverted polarity and the shared CH4 output.
-4. Move the clock to LSI, confirm 128 Hz PWM without flicker, and measure Sleep current.
-5. Implement patterns, then measure the average current of each and compare with the estimates above.
+Steps 1 to 3 of the original list are done, and patterns are implemented. What is left:
+
+1. Watch each pattern on the board and tune speed and brightness. Check for visible flicker at 128 Hz.
+2. Try the real button: long press on and off, short presses, and knocks while off.
+3. Measure current while each pattern plays and in the off state (after a power cycle, see above), and compare with the estimates above.
