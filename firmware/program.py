@@ -13,6 +13,15 @@ firmware starts, and then tells you to let go (with a sound, so you can keep
 your eyes on the board). Lift the probe and it waits for the next board.
 Ctrl-C to finish.
 
+To find out why a board is not working:
+
+    make ledtest            (or: ./program.py --test build/test.bin)
+
+programs a test firmware instead, which holds all six LEDs on at full
+brightness and turns them off while the button is held. It checks from the
+probe that every LED pin is really low, then tells you what to look for.
+Program the real firmware again afterwards.
+
 If it never finds the board:
 
     make diagnose           (or: ./program.py --diagnose)
@@ -49,7 +58,17 @@ RCC_APBENR1_DBGEN = 1 << 27
 DBGMCU_CR = 0x40015804
 GPIOA_PUPDR = 0x5000000C
 GPIOA_IDR = 0x50000010
+GPIOB_IDR = 0x50000410
 BUTTON_PIN = 6
+# LED, position, port IDR, pin number, MCU package pin
+LEDS = (
+    ('D1', 'star', GPIOA_IDR, 5, 18),
+    ('D2', 'upper left', GPIOA_IDR, 0, 13),
+    ('D3', 'upper right', GPIOA_IDR, 1, 14),
+    ('D4', 'lower left', GPIOB_IDR, 1, 11),
+    ('D5', 'lower right', GPIOA_IDR, 7, 20),
+    ('D6', 'centre', GPIOB_IDR, 2, 10),
+)
 
 SPINNER = '|/-\\'
 GREEN, RED, YELLOW, BOLD, RESET = '\033[32m', '\033[31m', '\033[33m', '\033[1m', '\033[0m'
@@ -205,6 +224,16 @@ def check_firmware_starts(target):
         raise CheckFailed('button reads as pressed: stuck or shorted?')
 
 
+def check_led_pins_low(target):
+    """The test firmware drives every LED pin low. A pin that still reads
+    high is held up by something stronger than the MCU: a short to VCC."""
+    stuck = [f'{led} ({"PA" if port == GPIOA_IDR else "PB"}{pin}, MCU pin {package_pin})'
+             for led, _, port, pin, package_pin in LEDS
+             if (target.read32(port) >> pin) & 1]
+    if stuck:
+        raise CheckFailed('LED pin driven low but reads high, shorted to VCC? ' + ', '.join(stuck))
+
+
 def prepare_for_flash(target):
     """pyocd runs its flash routine in whatever state the MCU is in. Running
     firmware has the clock at 32 kHz and interrupts on, which makes the
@@ -230,7 +259,7 @@ def prepare_for_flash(target):
         ATTEMPT_LOG.lines.append('PREPARE switched to HSI by hand')
 
 
-def program_board(session, image_path, image):
+def program_board(session, image_path, image, test=False):
     target = session.target
     say('  contact check ...')
     check_contact(target)
@@ -244,6 +273,9 @@ def program_board(session, image_path, image):
     say('  starting firmware ...')
     target.reset()
     check_firmware_starts(target)
+    if test:
+        say('  checking LED pins ...')
+        check_led_pins_low(target)
     clear_debug_stop(target)
 
 
@@ -314,6 +346,9 @@ def diagnose(probe_id):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     parser.add_argument('image', nargs='?', help='firmware .bin, for example build/tree.bin')
+    parser.add_argument('--test', action='store_true',
+                        help='the image is the LED test firmware (build/test.bin): also check '
+                             'the LED pins and say what to look for')
     parser.add_argument('--diagnose', action='store_true',
                         help='show what the probe sees on the SWD wires; writes nothing')
     parser.add_argument('--probe', help='probe serial number, if several are attached')
@@ -340,6 +375,10 @@ def main():
     done = 0
 
     say(f'{BOLD}{args.image}: {len(image)} bytes')
+    if args.test:
+        say('TEST FIRMWARE: all six LEDs on at full brightness, off while the button is held.',
+            YELLOW)
+        say('It draws about 7 mA all the time. Program the real firmware afterwards.', YELLOW)
     while True:
         say(f'\n{BOLD}Press the probe onto the board and hold it.')
         waiting_since = time.monotonic()
@@ -376,7 +415,7 @@ def main():
         say(f'Board found (connected with {mode}). KEEP HOLDING.', YELLOW)
         started = time.monotonic()
         try:
-            program_board(session, args.image, image)
+            program_board(session, args.image, image, args.test)
         except Exception as error:
             reason = str(error) if isinstance(error, CheckFailed) else \
                 f'lost contact or SWD error ({type(error).__name__}: {error})'
@@ -394,6 +433,13 @@ def main():
                 f'(boards programmed: {done})', GREEN)
             play('Glass', sound)
             ok = True
+            if args.test:
+                say('All six LEDs should now be lit. Hold the button: all should go out.')
+                say('The MCU drives every LED pin low, so for an LED that stays dark check '
+                    'the LED (fitted the right way round?), its resistor and the joints:')
+                for led, position, port, pin, package_pin in LEDS:
+                    say(f'  {led}  {position:<12} {"PA" if port == GPIOA_IDR else "PB"}{pin}, '
+                        f'MCU pin {package_pin}')
         finally:
             try:
                 session.close()

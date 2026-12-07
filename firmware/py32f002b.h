@@ -63,6 +63,7 @@
 #define GPIO_MODER(port) REG((port) + 0x00u)
 #define GPIO_PUPDR(port) REG((port) + 0x0Cu)
 #define GPIO_IDR(port)   REG((port) + 0x10u)
+#define GPIO_ODR(port)   REG((port) + 0x14u)
 #define GPIO_AFRL(port)  REG((port) + 0x20u)
 
 /* Timers (TIM1 and TIM14 share this layout) */

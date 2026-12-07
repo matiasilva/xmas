@@ -32,6 +32,10 @@
 #define LEDS_A_MODER_AF  ((2u << 0) | (2u << 2) | (2u << 10) | (2u << 14))
 #define LEDS_B_MODER_MSK ((3u << 2) | (3u << 4))
 #define LEDS_B_MODER_AF  ((2u << 2) | (2u << 4))
+#define LEDS_A_MODER_OUT ((1u << 0) | (1u << 2) | (1u << 10) | (1u << 14))
+#define LEDS_B_MODER_OUT ((1u << 2) | (1u << 4))
+#define LEDS_A_PINS ((1u << 0) | (1u << 1) | (1u << 5) | (1u << 7))
+#define LEDS_B_PINS ((1u << 1) | (1u << 2))
 
 /* Brightness groups. D2/D3 are separate channels but always written
  * together; D4/D5 share one channel in hardware. */
@@ -342,8 +346,41 @@ static void hardware_init(void)
     NVIC_ISER = (1u << IRQ_TIM1_UP) | (1u << IRQ_EXTI4_15);
 }
 
+#ifdef LED_TEST
+/* Test build (make ledtest): every LED pin is a plain output held low, so
+ * all six LEDs are on continuously at full current, with no timers, no
+ * interrupts and no sleep. Holding the button turns them off, which tests
+ * the button. The MCU stays awake on the fast clock, so a probe can always
+ * attach. Draws about 6 mA for the LEDs plus the running MCU: do not leave
+ * a coin cell in a board that has this loaded. */
+static void led_test(void)
+{
+    RCC_IOPENR |= RCC_IOPENR_GPIOAEN | RCC_IOPENR_GPIOBEN;
+    GPIO_PUPDR(GPIOA) |= 1u << (BUTTON_PIN * 2);
+    GPIO_MODER(GPIOA) &= ~(3u << (BUTTON_PIN * 2));
+    GPIO_ODR(GPIOA) &= ~LEDS_A_PINS;
+    GPIO_ODR(GPIOB) &= ~LEDS_B_PINS;
+
+    for (;;) {
+        uint32_t a = GPIO_MODER(GPIOA) | LEDS_A_MODER_MSK;
+        uint32_t b = GPIO_MODER(GPIOB) | LEDS_B_MODER_MSK;
+
+        if (!button_down()) {
+            a ^= LEDS_A_MODER_MSK ^ LEDS_A_MODER_OUT;
+            b ^= LEDS_B_MODER_MSK ^ LEDS_B_MODER_OUT;
+        }
+        GPIO_MODER(GPIOA) = a;
+        GPIO_MODER(GPIOB) = b;
+    }
+}
+#endif
+
 int main(void)
 {
+#ifdef LED_TEST
+    led_test();
+#endif
+
     /* Stay on the fast clock for about 1.5 s after a reset so a debug probe
      * can attach before the clock drops to 32 kHz or the MCU stops. */
     for (uint32_t i = 0; i < 6000000u; i++)
