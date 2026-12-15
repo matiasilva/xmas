@@ -18,3 +18,6 @@ firmware/build/
 
 # macOS
 .DS_Store
+
+# Snowflake firmware build output
+firmware-snowflake/build/

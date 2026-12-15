@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snowflake ornament simulator</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --ink: #d5deee;
+    --dim: #8391a8;
+    --line: #1d2638;
+    --blue: #5b8cff;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: #04060b;
+    color: var(--ink);
+    font: 15px/1.5 system-ui, sans-serif;
+    display: flex;
+    flex-direction: column;
+  }
+  #view { flex: 1; min-height: 240px; position: relative; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #panel { padding: 10px 16px 14px; border-top: 1px solid var(--line); }
+  p { margin: 0; }
+  .dim { color: var(--dim); }
+  a { color: var(--blue); }
+  #status { font-size: 17px; }
+  .row { display: flex; gap: 8px 18px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  button {
+    font: inherit;
+    color: var(--ink);
+    background: #121a2a;
+    border: 1px solid #2b3956;
+    border-radius: 8px;
+    padding: 8px 16px;
+    cursor: pointer;
+  }
+  #press { font-weight: 600; padding: 8px 22px; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #press.down { background: #24365c; border-color: var(--blue); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  label { display: flex; gap: 8px; align-items: center; color: var(--dim); }
+  input[type=range] { accent-color: var(--blue); width: 130px; }
+  output { min-width: 5.5em; font-variant-numeric: tabular-nums; }
+  #duties { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; font-size: 13px; font-variant-numeric: tabular-nums; }
+  #duties span { color: var(--dim); }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="view"><canvas id="board" aria-label="3D model of the snowflake board with its six LEDs"></canvas></div>
+
+<div id="panel">
+  <p id="status" role="status">Loading…</p>
+  <p id="hint" class="dim">Drag to turn the board, scroll or pinch to zoom.</p>
+  <div class="row">
+    <button id="press" type="button">Button</button>
+    <label>Room light <input id="room" type="range" min="0" max="100" value="50"></label>
+    <button id="front" type="button">Front</button>
+    <button id="back" type="button">Back</button>
+  </div>
+  <div class="row" id="optics">
+    <label>FR4 scatter <input id="scatter" type="range" min="0.3" max="4" step="0.05" value="1.5"><output></output></label>
+    <label>Blue absorption <input id="absorb" type="range" min="0.01" max="0.4" step="0.01" value="0.12"><output></output></label>
+    <label>Ring <input id="ring" type="range" min="3.6" max="6" step="0.1" value="5"><output></output></label>
+    <button id="reset" type="button">Reset</button>
+  </div>
+  <p id="unsupported" class="dim" hidden>This browser cannot render to float textures, so the LEDs' glow is not shown.</p>
+  <div id="duties"></div>
+  <p id="battery" class="dim" title="An estimate, not a measurement: LED curve from the datasheet, typical CR2032, LEDs of 3.0 V forward voltage at 20 mA. The range is for LEDs of 2.8 to 3.2 V."></p>
+</div>
+
+<script src="firmware.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { createGlow, GEOMETRY, SAMPLE, G, H } from './glow.js';
+import { drawNow, estimate, VF_LOW, VF_HIGH } from './battery.js';
+
+// Must match firmware-snowflake/app.h and app.c.
+const FRAME_MS = 1000 / 32;
+const PATTERNS = ['Twinkle', 'Cascade', 'Breathing', 'Alternate', 'Steady glow'];
+// PWM channels in firmware order, and the LEDs each one lights. LEDs are
+// numbered clockwise from the top arm, as in the model: lens0..5.
+const CHANNELS = [
+  { name: 'Top D6',          leds: [0] },
+  { name: 'Upper D4+D5',     leds: [1, 5] },
+  { name: 'Lower right D2',  leds: [2] },
+  { name: 'Lower left D1',   leds: [4] },
+  { name: 'Bottom D3',       leds: [3] },
+];
+// The glow's radiance per unit of LED light, set so the die is as
+// bright as in tools/render_glow.py (strength 300), and where it saturates.
+const GLOW_GAIN = 300 / (0.5 / (Math.PI * 0.35 * 0.35));
+const GLOW_CLIP = 6;
+const RING_AS_BUILT = 2.5;      // mm: radius of the bare ring on the board
+const BLUE = new THREE.Color(0.02, 0.18, 1.0);
+
+const canvas = document.getElementById('board');
+const view = document.getElementById('view');
+const statusLine = document.getElementById('status');
+const hint = document.getElementById('hint');
+const pressButton = document.getElementById('press');
+const roomSlider = document.getElementById('room');
+const dutyCells = CHANNELS.map(channel => {
+  const cell = document.createElement('div');
+  cell.innerHTML = '<span>' + channel.name + '</span> <b>0.0 %</b>';
+  document.getElementById('duties').append(cell);
+  return cell.querySelector('b');
+});
+
+// ---- scene ---------------------------------------------------------------
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.toneMapping = THREE.AgXToneMapping;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x020308);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const lamp = new THREE.DirectionalLight(0xfff4e6, 1);
+lamp.position.set(-80, 120, 200);
+scene.add(lamp);
+
+const camera = new THREE.PerspectiveCamera(32, 1, 5, 2000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.minDistance = 40;
+controls.maxDistance = 600;
+function lookFrom(x, y, z) {
+  camera.position.set(x, y, z);
+  controls.target.set(0, 0, 0);
+  controls.update();
+}
+lookFrom(55, -40, 190);
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.55, 0.5, 1.0);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+function resize() {
+  const w = view.clientWidth, h = view.clientHeight;
+  renderer.setSize(w, h, false);
+  composer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(view);
+
+function setRoomLight() {
+  const level = roomSlider.value / 100;
+  scene.environmentIntensity = level * 0.3;   // white mask must stay under the bloom threshold
+  lamp.intensity = level * 0.55;
+}
+roomSlider.addEventListener('input', setRoomLight);
+setRoomLight();
+
+// ---- model ---------------------------------------------------------------
+const buttonMeshes = [];
+const ledPlaces = [];           // each LED's lens, which marks where it sits on the board
+const boardMaterials = {};      // 'mask' and 'fr4', for the ring overlays
+let board = null;
+let button = null, buttonRest = 0;
+
+async function loadModel() {
+  const gltf = await new GLTFLoader().loadAsync('board.glb');
+  board = gltf.scene;
+  board.rotation.x = Math.PI / 2;          // stand it up: front towards +Z, top edge up
+  scene.add(board);
+
+  board.traverse(object => {
+    if (!object.isMesh) return;
+    const lens = /^lens(\d)/.exec(object.name);
+    if (lens) {
+      object.material = new THREE.MeshStandardMaterial({
+        color: 0xdfe8ff, roughness: 0.2, transparent: true, opacity: 0.55,
+      });
+      ledPlaces[+lens[1]] = object;
+    } else if (object.name === 'mask' || object.name === 'silk') {
+      object.material.side = THREE.DoubleSide;
+    }
+    if (object.name === 'mask' || object.name === 'fr4') boardMaterials[object.name] = object.material;
+    for (let o = object; o; o = o.parent) {
+      if (o.name === 'button') { button = o; buttonMeshes.push(object); break; }
+    }
+  });
+  if (button) buttonRest = button.position.y;
+}
+
+// ---- glow ----------------------------------------------------------------
+// glow.js works out how the light spreads in the laminate round one LED. Here
+// each LED gets a square just above the board's front face whose shader
+// looks down through that light along the view ray. LED frame: x across the
+// arm, y along it, z from the back face to the front, in mm.
+const VIEW_VERTEX = `
+out vec3 vEye, vAt;
+void main(){
+  vAt = position;
+  vEye = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+const VIEW_FRAGMENT = `
+precision highp float; precision highp sampler3D;
+uniform sampler3D uGrid;
+uniform float uScatter, uRing, uPower, uClip;
+uniform vec3 uAbsorb, uColour;
+in vec3 vEye, vAt;
+layout(location = 0) out vec4 colour;
+${GEOMETRY}
+${SAMPLE}
+const int STEPS = 48;
+float dither(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
+void main(){
+  vec3 ro = vEye, rd = normalize(vAt - vEye);
+  vec3 inv = 1.0 / rd, a = (vec3(-G, -G, 0.0) - ro) * inv, b = (vec3(G, G, H) - ro) * inv;
+  vec3 lo = min(a, b), hi = max(a, b);
+  float t0 = max(max(lo.x, lo.y), max(lo.z, 0.0)), t1 = min(min(hi.x, hi.y), hi.z);
+  vec3 enter = ro + rd * t0;
+  // only light that leaves by the bare ring or the slot is seen
+  if (t0 >= t1 || rd.z >= 0.0 || lo.z < max(lo.x, lo.y) || length(enter.xy) > uRing) discard;
+  vec3 light = vec3(0.0), through = vec3(1.0), fade = uScatter + uAbsorb;
+  float dt = (t1 - t0) / float(STEPS), jitter = dither(gl_FragCoord.xy);
+  for (int i = 0; i < STEPS; i++) {
+    vec3 p = ro + rd * (t0 + (float(i) + jitter) * dt);
+    if (inSlot(p.xy)) continue;                       // air: nothing glows, nothing fades
+    light += through * fluence(uGrid, p) * (uScatter / 12.5663706) * dt;
+    through *= exp(-fade * dt);
+  }
+  vec3 end = ro + rd * t1;                            // where the ray leaves the laminate
+  if (hi.z <= min(hi.x, hi.y) && inSlot(end.xy) && abs(end.x) < BODY) {
+    // the bottom of the slot: the LED's white body, and the die itself
+    light += through * vec3(0.8 / 3.14159265 * onBody(uGrid, end.xy));
+    if (all(lessThan(abs(end.xy), vec2(CHIP * 0.5)))) light += through * 0.5 / (3.14159265 * CHIP * CHIP);
+  }
+  vec3 seen = light * uColour * uPower;
+  // a camera saturates; scaling rather than clipping keeps the die blue, and the bloom in hand
+  seen *= min(1.0, uClip / max(seen.b, 1e-6));
+  colour = vec4(seen, 1.0);
+}`;
+
+let glow = null;                 // glow.js, or null where the browser cannot run it
+const leds = [];                 // per LED: { material, bare, masked }
+const sliders = {
+  scatter: document.getElementById('scatter'),
+  absorb: document.getElementById('absorb'),
+  ring: document.getElementById('ring'),
+};
+
+function slotPath() {            // the slot's outline: a 3.2 x 2.1 mm stadium
+  const path = new THREE.Path();
+  path.absarc(0.55, 0, 1.05, -Math.PI / 2, Math.PI / 2, false);
+  path.absarc(-0.55, 0, 1.05, Math.PI / 2, 3 * Math.PI / 2, false);
+  path.closePath();
+  return path;
+}
+function disc(radius, hole) {
+  const shape = new THREE.Shape();
+  shape.absarc(0, 0, radius, 0, 2 * Math.PI, false);
+  shape.holes.push(hole);
+  return new THREE.ShapeGeometry(shape, 48);
+}
+function circlePath(radius) {
+  const path = new THREE.Path();
+  path.absarc(0, 0, radius, 0, 2 * Math.PI, true);
+  return path;
+}
+
+function setUpGlow() {
+  glow = createGlow(renderer);
+  if (!glow) {
+    document.getElementById('optics').hidden = true;
+    document.getElementById('unsupported').hidden = false;
+    return;
+  }
+  const grid = new THREE.Data3DTexture(null, 1, 1, 1);
+  const slot = renderer.properties.get(grid);       // hand three the texture glow.js fills
+  slot.__webglTexture = glow.grid;
+  slot.__webglInit = true;
+
+  const square = new THREE.PlaneGeometry(2 * G, 2 * G).translate(0, 0, H + 0.09);
+  ledPlaces.forEach((place, index) => {
+    // The LED's frame on the board: the board's own axes are x right, y out
+    // of the front face, z down the board.
+    const along = new THREE.Vector3(place.position.x, 0, place.position.z).normalize();
+    const out = new THREE.Vector3(0, 1, 0);
+    const across = new THREE.Vector3().crossVectors(along, out);
+    const frame = new THREE.Group();
+    frame.matrixAutoUpdate = false;
+    frame.matrix.makeBasis(across, along, out).setPosition(place.position.x, 0, place.position.z);
+    board.add(frame);
+
+    const material = new THREE.ShaderMaterial({
+      glslVersion: THREE.GLSL3,
+      vertexShader: VIEW_VERTEX,
+      fragmentShader: VIEW_FRAGMENT,
+      uniforms: {
+        uGrid: { value: grid }, uScatter: { value: 1.5 }, uAbsorb: { value: new THREE.Vector3() },
+        uRing: { value: RING_AS_BUILT }, uPower: { value: 0 }, uColour: { value: BLUE },
+        uClip: { value: GLOW_CLIP },
+      },
+      blending: THREE.AdditiveBlending, transparent: true, depthWrite: false,
+    });
+    const mesh = new THREE.Mesh(square, material);
+    mesh.renderOrder = 3;
+    frame.add(mesh);
+
+    // If the ring slider is moved off the board's own size, these repaint the
+    // front face round the LED: bare laminate out to the ring, mask beyond.
+    const bare = new THREE.Mesh(undefined, boardMaterials.fr4);
+    const masked = new THREE.Mesh(undefined, boardMaterials.mask);
+    bare.position.z = masked.position.z = H + 0.06;
+    bare.visible = masked.visible = false;
+    frame.add(bare, masked);
+    leds[index] = { material, bare, masked };
+  });
+  for (const slider of Object.values(sliders)) slider.addEventListener('input', setOptics);
+  document.getElementById('reset').addEventListener('click', () => {
+    for (const slider of Object.values(sliders)) slider.value = slider.defaultValue;
+    setOptics();
+  });
+  setOptics();
+}
+
+function setOptics() {
+  const scatter = +sliders.scatter.value, blue = +sliders.absorb.value, ring = sliders.ring.value / 2;
+  // the laminate is yellowish: red and green are absorbed less than blue
+  const absorb = [blue / 3, blue / 2.4, blue];
+  sliders.scatter.nextElementSibling.textContent = scatter.toFixed(2) + ' /mm';
+  sliders.absorb.nextElementSibling.textContent = blue.toFixed(2) + ' /mm';
+  sliders.ring.nextElementSibling.textContent = (2 * ring).toFixed(1) + ' mm';
+
+  Object.assign(glow.params, { scatter, absorb, ring });
+  glow.restart();
+  const resized = Math.abs(ring - RING_AS_BUILT) > 0.01;
+  for (const led of leds) {
+    led.material.uniforms.uScatter.value = scatter;
+    led.material.uniforms.uAbsorb.value.fromArray(absorb);
+    led.material.uniforms.uRing.value = ring;
+    led.bare.visible = led.masked.visible = resized;
+    if (resized) {
+      led.bare.geometry.dispose();
+      led.masked.geometry.dispose();
+      led.bare.geometry = disc(ring, slotPath());
+      led.masked.geometry = disc(G, circlePath(ring));
+    }
+  }
+}
+
+// ---- firmware ------------------------------------------------------------
+let firmware;
+let buttonDown = false;
+let awake = false;               // false: the MCU is in Stop, waiting for a press
+let duties = [0, 0, 0, 0, 0];
+
+function setButton(down) {
+  buttonDown = down;
+  pressButton.classList.toggle('down', down);
+  if (button) button.position.y = buttonRest - (down ? 0.25 : 0);   // model units: mm
+}
+
+// One 32 Hz frame, as main.c runs it: stopped until the button goes down,
+// then one call to the firmware per frame until it says it can stop again.
+function frame() {
+  if (!awake && !buttonDown) return;
+  awake = firmware.app_frame(buttonDown) !== 0;
+  duties = CHANNELS.map((_, channel) => firmware.app_duty(channel));
+}
+
+function show() {
+  CHANNELS.forEach((channel, index) => {
+    const share = duties[index] / 128;       // 1 at the firmware's 50% duty cap
+    for (const led of channel.leds)
+      if (leds[led]) leds[led].material.uniforms.uPower.value = share * GLOW_GAIN;
+    dutyCells[index].textContent = (duties[index] / 256 * 100).toFixed(1) + ' %';
+  });
+  showBattery();
+  if (firmware.app_lit() !== 0) {
+    const pattern = firmware.app_pattern();
+    statusLine.textContent = 'On: ' + PATTERNS[pattern] + ' (pattern ' + (pattern + 1) + ' of ' + PATTERNS.length + ')';
+    hint.textContent = 'Short press for the next pattern. Hold 1.2 s to turn off. Drag to turn the board.';
+  } else {
+    statusLine.textContent = buttonDown ? 'Off: keep holding…' : 'Off: MCU in Stop mode';
+    hint.textContent = 'Hold the button on the board for 1.2 s to turn on. Drag to turn the board.';
+  }
+}
+
+// ---- battery -------------------------------------------------------------
+// How long a CR2032 lasts in each pattern: battery.js works it out from a
+// minute of the pattern, played on a second copy of the firmware.
+const batteryLine = document.getElementById('battery');
+let firmwareBytes;
+const lives = [];                // per pattern: { typical, low, high }, see battery.js
+let batteryShown = '';
+
+async function estimateLives() {
+  for (let pattern = 0; pattern < PATTERNS.length; pattern++) {
+    const copy = (await WebAssembly.instantiate(firmwareBytes, {})).instance.exports;
+    for (let k = 0; k < 40; k++) copy.app_frame(true);     // hold the button: on
+    for (let k = 0; k < 2; k++) copy.app_frame(false);
+    for (let presses = 0; copy.app_pattern() !== pattern && presses < PATTERNS.length; presses++) {
+      for (let k = 0; k < 3; k++) copy.app_frame(true);
+      for (let k = 0; k < 3; k++) copy.app_frame(false);
+    }
+    const frames = [];
+    for (let k = 0; k < 2048; k++) {
+      copy.app_frame(false);
+      if (k % 4 === 0) frames.push(CHANNELS.map((_, channel) => copy.app_duty(channel)));
+    }
+    lives[pattern] = {
+      typical: estimate(frames), low: estimate(frames, VF_LOW), high: estimate(frames, VF_HIGH),
+    };
+    await new Promise(resolve => setTimeout(resolve));       // keep the page moving
+  }
+}
+
+const hours = h => h >= 100 ? Math.round(h / 10) * 10 : Math.round(h);
+function showBattery() {
+  let text;
+  if (firmware.app_lit() === 0) {
+    text = 'Battery: about 1.5 µA when off, which a CR2032 can supply for years.';
+  } else {
+    const life = lives[firmware.app_pattern()];
+    text = 'Battery: ' + drawNow(duties).toFixed(1) + ' mA now';
+    if (life) {
+      text += ', ' + life.typical.ma.toFixed(1) + ' mA average. A CR2032 lasts about '
+        + hours(life.typical.toHalf) + ' h to half brightness (' + hours(life.low.toHalf) + ' to '
+        + hours(life.high.toHalf) + ' h), ' + hours(life.typical.toDark) + ' h until dark: '
+        + Math.round(life.typical.toHalf / 4) + ' evenings of 4 h.';
+    }
+  }
+  if (text !== batteryShown) batteryLine.textContent = batteryShown = text;
+}
+
+// ---- input ---------------------------------------------------------------
+const raycaster = new THREE.Raycaster();
+function overButton(event) {
+  const box = canvas.getBoundingClientRect();
+  raycaster.setFromCamera(new THREE.Vector2(
+    (event.clientX - box.left) / box.width * 2 - 1,
+    -(event.clientY - box.top) / box.height * 2 + 1), camera);
+  return raycaster.intersectObjects(buttonMeshes, false).length > 0;
+}
+// Before OrbitControls sees it: a press on the button must not turn the board.
+canvas.addEventListener('pointerdown', event => {
+  if (!overButton(event)) return;
+  controls.enabled = false;
+  canvas.setPointerCapture(event.pointerId);
+  setButton(true);
+}, { capture: true });
+for (const type of ['pointerup', 'pointercancel'])
+  canvas.addEventListener(type, () => { setButton(false); controls.enabled = true; });
+canvas.addEventListener('pointermove', event => {
+  if (event.buttons === 0) canvas.style.cursor = overButton(event) ? 'pointer' : 'grab';
+});
+
+pressButton.addEventListener('pointerdown', event => {
+  pressButton.setPointerCapture(event.pointerId);
+  setButton(true);
+  event.preventDefault();
+});
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
+  pressButton.addEventListener(type, () => setButton(false));
+pressButton.addEventListener('contextmenu', event => event.preventDefault());
+
+function isPressKey(event) {
+  return event.code === 'Space' || (event.code === 'Enter' && event.target === pressButton);
+}
+window.addEventListener('keydown', event => {
+  if (!isPressKey(event) || event.target === roomSlider) return;
+  event.preventDefault();
+  if (!event.repeat) setButton(true);
+});
+window.addEventListener('keyup', event => {
+  if (isPressKey(event)) { event.preventDefault(); setButton(false); }
+});
+window.addEventListener('blur', () => setButton(false));
+document.getElementById('front').addEventListener('click', () => lookFrom(0, 0, 215));
+document.getElementById('back').addEventListener('click', () => lookFrom(0, 0, -215));
+
+// ---- run -----------------------------------------------------------------
+async function start() {
+  firmwareBytes = Uint8Array.from(atob(FIRMWARE_WASM), c => c.charCodeAt(0));
+  firmware = (await WebAssembly.instantiate(firmwareBytes, {})).instance.exports;
+  estimateLives();
+  await loadModel();
+  setUpGlow();
+  resize();
+
+  let last = performance.now(), owed = 0;
+  renderer.setAnimationLoop(now => {
+    owed = Math.min(owed + now - last, 500);       // do not race to catch up after a pause
+    last = now;
+    for (; owed >= FRAME_MS; owed -= FRAME_MS) frame();
+    show();
+    controls.update();
+    if (glow) glow.update();
+    composer.render();
+  });
+  window.sim = { setButton, frame, lookFrom, camera, controls };   // for poking at from the console
+}
+start().catch(error => { statusLine.textContent = 'Could not start: ' + error.message; console.error(error); });
+</script>
+</body>
+</html>
