@@ -18,7 +18,11 @@ Layout, seen from the front, centre of the board at (CX, CY):
     and a ground via just past the LED;
   - the coin cell clip sits on the back in the middle, tabs left and right;
   - the MCU sits below the cell and the pogo pads J1 in the bottom arm;
-  - the button is the only part on the front, in the middle;
+  - the microphone and its amplifier sit on the back in the lower-left lobe
+    (seen from the front), the microphone over a sound hole through the
+    board; the power switch sits in the lower-right lobe, lever outwards.
+    The two upper lobes stay empty: the cell slides in over them;
+  - nothing is fitted on the front;
   - the two tooling holes are in the tips of the top and bottom arms. The top
     one doubles as the hole for the hanging thread.
 
@@ -26,9 +30,11 @@ Routing: each LED has one track, MCU pin -> resistor -> LED anode; the cathode
 goes to the ground pours. The tracks leave the MCU left and right and run
 round the cell as concentric arcs, the one for the nearest arm outermost, so
 none of them cross. VCC is a ring just outside the cell that joins both clip
-tabs. Only the button, and the three programming signals that leave the MCU
-on its cell side (NRST, SWDIO, and VCC for J1), use the front layer, as short
-jumpers under the MCU.
+tabs. The front layer carries only what has to cross that ring or the LED
+tracks: the amplifier output to the MCU, the cell's negative contact to the
+switch (the switch is in the negative lead, so the VCC ring stays whole), and
+the three programming signals that leave the MCU on its cell side (NRST,
+SWDIO, and VCC for J1) as short jumpers under the MCU.
 """
 import math
 import os
@@ -125,6 +131,7 @@ def read_netlist():
             'value': kids(comp, 'value')[0][1],
             'footprint': kids(comp, 'footprint')[0][1],
             'fields': fields,
+            'path': '/' + kids(comp, 'tstamps')[0][1],
         }
     pins = {}
     for net in kids(kids(tree, 'nets')[0], 'net'):
@@ -181,6 +188,19 @@ for ref in sorted(ARMS):                       # new LED footprint
     board.Add(new)
     fps[ref] = new
 
+for ref in sorted(set(fps) - set(comps)):      # template parts this board does not have
+    remove(fps.pop(ref))
+for ref in sorted(set(comps) - set(fps)):      # parts the template does not have: all on the back
+    name = comps[ref]['footprint'].split(':')[1]
+    new = pcbnew.FootprintLoad(PRETTY, name)
+    new.SetFPID(pcbnew.LIB_ID('tree', name))
+    new.SetParent(board)
+    new.SetReference(ref)
+    new.SetPath(pcbnew.KIID_PATH(comps[ref]['path']))
+    new.Flip(new.GetPosition(), pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
+    board.Add(new)
+    fps[ref] = new
+
 assert set(fps) == set(comps), 'board and schematic disagree: %s' % sorted(set(fps) ^ set(comps))
 SILK = (pcbnew.F_SilkS, pcbnew.B_SilkS)
 for ref, fp in fps.items():
@@ -208,6 +228,18 @@ def pad_xy(ref, number, pick=0):
                   key=lambda p: p.GetPosition().x)
     p = pads[pick].GetPosition()
     return pcbnew.ToMM(p.x) - CX, pcbnew.ToMM(p.y) - CY
+
+
+def pads_xy(ref, number):
+    return [(pcbnew.ToMM(p.GetPosition().x) - CX, pcbnew.ToMM(p.GetPosition().y) - CY)
+            for p in fps[ref].Pads() if p.GetNumber() == number]
+
+
+def pad_on(ref, netname):
+    """Number of the pad of a two-pin part that carries this net."""
+    found = [p.GetNumber() for p in fps[ref].Pads() if p.GetNetname() == netname]
+    assert len(found) == 1, (ref, netname, found)
+    return found[0]
 
 
 def pad_angle(fp, pad):
@@ -318,11 +350,6 @@ for angle in (0, 90, 180, 270):                # wide tab to the right
 else:
     raise SystemExit('cannot orient BT1')
 
-sw = fps['SW2']
-sw.SetPosition(V(0, 0))
-sw.SetOrientationDegrees(0)
-assert pad_xy('SW2', '1')[0] < 0
-
 place('U1', U1_AT[0], U1_AT[1], '11', (0.8, 1.45))        # pins 11-15 face J1
 j1 = fps['J1']
 for angle in (0, 90, 180, 270):
@@ -340,7 +367,7 @@ for ref, deg in ARMS.items():
     inward = (-axis[0], -axis[1])
     place(ref, *on_arm(deg, LED_AT), '1', inward)          # anode towards the middle
     place('R' + ref[1], *on_arm(deg, R_AT), '1', inward)   # MCU side towards the middle
-C1_DEG, C2_DEG = 64.0, 35.0
+C1_DEG, C2_DEG = 36.0, 25.0                                # clear of the switch's lobe
 for ref, deg in ('C1', C1_DEG), ('C2', C2_DEG):            # spokes from the VCC ring
     axis = polar(1, deg)
     place(ref, *polar(R_VCC + 0.775, deg), '1', (-axis[0], -axis[1]))
@@ -399,13 +426,14 @@ def via(netname, x, y):
     board.Add(v)
 
 
-def arc_to_arm(netname, r, start_deg, arm_deg, to_a):
+def arc_to_arm(netname, r, start_deg, arm_deg, to_a, layer=B):
     """Run round the centre at radius r from start_deg, then turn out along
-    the arm at arm_deg and go straight to `to_a` mm along it."""
+    the arm at arm_deg and go straight to `to_a` mm along it. On the front
+    layer the track comes back through a via where it reaches the arm."""
     side = 1 if start_deg > arm_deg else -1               # which side we arrive from
     delta = math.degrees(math.asin(FILLET / (r + FILLET)))
     leave = arm_deg + side * delta                         # where the track leaves the arc
-    arc(netname, r, start_deg, leave)
+    arc(netname, r, start_deg, leave, layer=layer)
     centre = polar(r + FILLET, leave)
     on_axis = math.sqrt((r + FILLET) ** 2 - FILLET ** 2)
     a1 = math.atan2(-centre[1] + polar(r, leave)[1], -centre[0] + polar(r, leave)[0])
@@ -413,7 +441,9 @@ def arc_to_arm(netname, r, start_deg, arm_deg, to_a):
     a2 = math.atan2(end[1] - centre[1], end[0] - centre[0])
     d = (a2 - a1 + math.pi) % (2 * math.pi) - math.pi
     mid = (centre[0] + FILLET * math.cos(a1 + d / 2), centre[1] + FILLET * math.sin(a1 + d / 2))
-    arc_through(netname, B, polar(r, leave), mid, end)
+    arc_through(netname, layer, polar(r, leave), mid, end)
+    if layer != B:
+        via(netname, *end)
     line(netname, B, [end, on_arm(arm_deg, to_a)])
 
 
@@ -450,42 +480,50 @@ arc('/VCC', R_VCC, math.degrees(math.atan2(join[1], join[0])), 12, VCC_W)
 arc('/VCC', R_VCC, -12, -172, VCC_W)
 arc('/VCC', R_VCC, -188, -360 + VCC_END, VCC_W)
 
+# All three cross the power switch's lobe (lower right). D6 goes inside the
+# switch's pins, D4 and D2 under its body: those two are finished further
+# down, with the switch.
 R_D6, R_D4, R_D2 = 14.3, 15.1, 15.9
+R_D6_IN = 12.1                                             # between the VCC ring and the switch's pins
+SW_IN, SW_OUT = 80.0, 40.0                                 # where the tracks meet the switch's lobe
 p10 = pad_xy('U1', '10')
-start = (math.sqrt(R_D6 ** 2 - p10[1] ** 2), p10[1])
-line('/LED6', B, [p10, start])
-arc_to_arm('/LED6', R_D6, math.degrees(math.atan2(start[1], start[0])), ARMS['D6'], R_PAD1)
+D6_IN = 70.4
+line('/LED6', B, [p10, (p10[0] + 0.7, p10[1]), polar(R_D6_IN, D6_IN)])
+arc('/LED6', R_D6_IN, D6_IN, SW_OUT + 2)
+line('/LED6', B, [polar(R_D6_IN, SW_OUT + 2), polar(R_D6, SW_OUT)])
+arc_to_arm('/LED6', R_D6, SW_OUT, ARMS['D6'], R_PAD1)
 
 p11 = pad_xy('U1', '11')
 start = (p11[0] + 0.25, math.sqrt(R_D4 ** 2 - (p11[0] + 0.25) ** 2))
 line('/LED4', B, [p11, (p11[0], p11[1] + 0.2), start])
-arc_to_arm('/LED4', R_D4, math.degrees(math.atan2(start[1], start[0])), ARMS['D4'], R_PAD1)
+arc('/LED4', R_D4, math.degrees(math.atan2(start[1], start[0])), SW_IN)
 
 p13 = pad_xy('U1', '13')
 start = (p13[0] + 0.4, math.sqrt(R_D2 ** 2 - (p13[0] + 0.4) ** 2))
 line('/LED2', B, [p13, (p13[0], p13[1] + 0.8), start])
-arc_to_arm('/LED2', R_D2, math.degrees(math.atan2(start[1], start[0])), ARMS['D2'], R_PAD1)
+arc('/LED2', R_D2, math.degrees(math.atan2(start[1], start[0])), SW_IN)
 
 # ---- left-hand side: D5 (upper left) inside, D1 (lower left) outside --------
+# Both cross the microphone's lobe (lower left) on the front, under the
+# amplifier; the amplifier's output runs straight in between their two vias.
 R_D5, R_D1 = 13.6, 15.0
-p20 = pad_xy('U1', '20')
-start = (-math.sqrt(R_D5 ** 2 - p20[1] ** 2), p20[1])
-line('/LED5', B, [p20, start])
-arc_to_arm('/LED5', R_D5, math.degrees(math.atan2(start[1], start[0])), ARMS['D5'], R_PAD1)
+R_D5_F, R_D1_F = 12.9, 13.6
+D5_BACK = 156.0                                            # D5 returns to the back past C3
+p20, p19, p18 = (pad_xy('U1', n) for n in ('20', '19', '18'))
+led5_via = (p20[0] - 2.25, p20[1] - 0.35)                  # left of the VCC jumper on the front
+line('/LED5', B, [p20, (p20[0] - 1.55, p20[1]), led5_via])
+via('/LED5', *led5_via)
+line('/LED5', F, [led5_via, polar(R_D5_F, 110)])
+arc('/LED5', R_D5_F, 110, D5_BACK, layer=F)
+via('/LED5', *polar(R_D5_F, D5_BACK))
+line('/LED5', B, [polar(R_D5_F, D5_BACK), polar(R_D5, D5_BACK + 2)])
+arc_to_arm('/LED5', R_D5, D5_BACK + 2, ARMS['D5'], R_PAD1)
 
-p18 = pad_xy('U1', '18')
-y1 = p18[1] + 0.9
-start = (-math.sqrt(R_D1 ** 2 - y1 ** 2), y1)
-line('/LED1', B, [p18, (p18[0] - 0.65, p18[1]), (p18[0] - 1.55, y1), start])
-arc_to_arm('/LED1', R_D1, math.degrees(math.atan2(start[1], start[0])), ARMS['D1'], R_PAD1)
-
-# the button: out between D5 and D1 to a via, then up the front to SW2
-p19 = pad_xy('U1', '19')
-BTN_VIA = (p19[0] - 2.45, p19[1] + 0.6)
-line('/BTN', B, [p19, (p19[0] - 1.05, p19[1]), (p19[0] - 1.65, p19[1] + 0.6), BTN_VIA])
-via('/BTN', *BTN_VIA)
-sw1 = pad_xy('SW2', '1')
-line('/BTN', F, [BTN_VIA, (BTN_VIA[0], sw1[1] + (sw1[0] - BTN_VIA[0])), sw1])
+led1_via = (p18[0] - 2.25, p18[1] + 0.4)
+line('/LED1', B, [p18, (p18[0] - 0.65, p18[1]), (p18[0] - 1.05, p18[1] + 0.4), led1_via])
+via('/LED1', *led1_via)
+line('/LED1', F, [led1_via, polar(R_D1_F, 109)])
+arc_to_arm('/LED1', R_D1_F, 109, ARMS['D1'], R_PAD1, layer=F)
 
 # ---- bottom arm: D3 down the middle of J1, SWCLK down its left edge -----------
 MARGIN = J1_X + 1.18                                       # track between J1 and the arm's edge
@@ -534,12 +572,138 @@ for ref, deg in ('C1', C1_DEG), ('C2', C2_DEG):
     via('/GND', *spot)
 line('/GND', B, [j1p, (j1p[0], LAND_Y)], GND_W)
 via('/GND', j1p[0], LAND_Y)
-for y in (-3.3, 3.3):
-    via('/GND', 0, y)                                      # cell contact to the front pour
-for k in range(6):
+for k in (0, 1, 3, 4, 5):                                  # the microphone has its own
     via('/GND', *polar(18.6, 60 * k))
-for deg in (140, 220):
-    via('/GND', *polar((R_VCC + R_D5) / 2, deg))           # pour between the ring and D5's track
+via('/GND', *polar((R_VCC + R_D5) / 2, 220))              # pour between the ring and D5's track
+
+# --------------------------------------------------------------------------
+# Microphone and amplifier, lower-left lobe. Coordinates here are (a, l):
+# a mm out from the board centre along the lobe's axis, l mm across it.
+# The MCU is on the -l side, so the amplifier's output faces that way.
+# --------------------------------------------------------------------------
+MIC_DEG = 120
+MIC_PORT = 17.7                        # the sound hole
+
+
+def frame(deg):
+    def at(a, l=0.0):
+        return on_arm(deg, a, l)
+
+    def coords(xy):
+        c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+        return xy[0] * c + xy[1] * s, -xy[0] * s + xy[1] * c
+    return at, coords, polar(1, deg), on_arm(deg, 0, 1)
+
+
+def no_spokes(ref, number, how):
+    for p in fps[ref].Pads():
+        if p.GetNumber() == number:
+            p.SetLocalZoneConnection(how)
+
+
+A, in_a, out_a, across_a = frame(MIC_DEG)
+inward_a, back_a = (-out_a[0], -out_a[1]), (-across_a[0], -across_a[1])
+
+R_ROW = 12.36                                      # feedback resistors, just outside the VCC ring
+place('R8', *A(R_ROW), pad_on('R8', '/AMP_N'), across_a)
+place('R7', *A(R_ROW, 3.325), pad_on('R7', '/AMP_N'), back_a)
+place('U2', *A(14.85), '2', across_a)              # OUT and V+ on the MCU's side
+place('MK1', *A(MIC_PORT + 0.5), '2', out_a)       # sound hole towards the amplifier, pads at the tip
+place('C6', *A(14.65, 4.15), pad_on('C6', '/AMP_RC'), inward_a)
+C3_DEG = MIC_DEG + 26.0
+place('C3', *polar(R_VCC + 0.775, C3_DEG), '1', polar(-1, C3_DEG))
+u2 = {n: in_a(pad_xy('U2', n)) for n in '12345'}
+mk = {n: in_a(pad_xy('MK1', n)) for n in '123'}
+# the layout below relies on which way round the flipped parts come out
+assert u2['4'][1] < 0 < u2['3'][1] and u2['4'][0] < u2['5'][0] and u2['3'][0] < u2['1'][0], u2
+assert mk['3'][1] < 0 < mk['1'][1] and abs(mk['2'][0] - (MIC_PORT + 1.475)) < 0.01, mk
+no_spokes('U2', '2', pcbnew.ZONE_CONNECTION_NONE)
+no_spokes('MK1', '2', pcbnew.ZONE_CONNECTION_NONE)
+no_spokes('MK1', '4', pcbnew.ZONE_CONNECTION_FULL)
+for ref in 'C3', 'C6':
+    no_spokes(ref, '2', pcbnew.ZONE_CONNECTION_FULL)
+
+r7n, r7c = (in_a(pad_xy('R7', pad_on('R7', n))) for n in ('/AMP_N', '/AMP_RC'))
+r8n, r8o = (in_a(pad_xy('R8', pad_on('R8', n))) for n in ('/AMP_N', '/AUDIO'))
+c6c, c6g = (in_a(pad_xy('C6', pad_on('C6', n))) for n in ('/AMP_RC', '/GND'))
+
+
+def run(netname, pts, width=TRACK, layer=B):
+    line(netname, layer, [A(*p) for p in pts], width)
+
+
+LANE = 1.25                                        # tracks either side of the microphone
+# microphone -> +IN, and V+ on to the microphone, down the two sides of its can
+run('/MIC_OUT', [mk['1'], (mk['1'][0] - 0.3, LANE), (u2['1'][0] + 0.4, LANE), u2['1']])
+run('/VCC', [u2['5'], (u2['5'][0] + 0.4, -LANE), (mk['3'][0] - 0.3, -LANE), mk['3']])
+# supply: straight out from the ring, between R8's pads and under the amplifier
+run('/VCC', [(R_VCC, 0), (u2['5'][0], 0), u2['5']], 0.25)
+# feedback: -IN and OUT meet R8 at the amplifier's inner end; R7 and C6 beyond it
+run('/AMP_N', [u2['3'], r8n, r7n])
+run('/AUDIO', [u2['4'], r8o])
+run('/AMP_RC', [r7c, c6c])
+# ground: a via each for the amplifier, the microphone's ring and C6
+run('/GND', [u2['2'], (u2['2'][0], 2.45)], GND_W)
+via('/GND', *A(u2['2'][0], 2.45))
+run('/GND', [mk['2'], (MIC_PORT + 0.65, 0)])
+run('/GND', [(MIC_PORT - 0.65, 0), (MIC_PORT - 1.15, 0)], GND_W)
+via('/GND', *A(MIC_PORT - 1.15))
+run('/GND', [c6g, (c6g[0], 3.15)], GND_W)
+via('/GND', *A(c6g[0], 3.15))
+c3g = pad_xy('C3', '2')
+spot = polar(math.hypot(*c3g) + 1.2, C3_DEG)
+line('/GND', B, [c3g, spot], GND_W)
+via('/GND', *spot)
+# the amplifier's output: straight across from the MCU, between the LED vias
+out_end = A(u2['4'][0], -1.6)
+line('/AUDIO', B, [p19, (out_end[0] + 0.3, p19[1]), out_end, A(*u2['4'])])
+
+# --------------------------------------------------------------------------
+# Power switch, lower-right lobe: between the cell's negative contact and
+# ground. Pins towards the cell, lever towards the tip of the lobe.
+# --------------------------------------------------------------------------
+SW_DEG = 60
+SW_AT = 15.1
+S, in_s, out_s, across_s = frame(SW_DEG)
+sw = fps['SW1']
+sw.SetPosition(V(*S(SW_AT)))
+for angle in range(0, 360, 30):
+    sw.SetOrientationDegrees(angle)
+    pins = {n: in_s(pad_xy('SW1', n)) for n in '123'}
+    if all(abs(p[0] - (SW_AT - 1.95)) < 0.01 for p in pins.values()):
+        break
+else:
+    raise SystemExit('cannot orient SW1')
+row = pins['2'][0]
+gap = (pins['1'][1] + pins['2'][1]) / 2                    # the wide gap, between pins 1 and 2
+line('/BAT_N', B, [S(row, gap), S(*pins['2'])], GND_W)
+via('/BAT_N', *S(row, gap))
+line('/BAT_N', F, [S(2.0, gap), S(row, gap)], GND_W)       # from inside the cell's contact pad
+for a in (2.0, 4.2):
+    via('/BAT_N', *S(a, gap))
+
+# ground: the two inner shell tabs and pin 3 share a track under the body and
+# one via; the two outer tabs run to the lobe's own via
+shell = [in_s(p) for p in pads_xy('SW1', 'SH')]
+inner = sorted(p for p in shell if p[0] < SW_AT)           # -l side first
+outer = sorted(p for p in shell if p[0] > SW_AT)
+assert len(inner) == 2 and len(outer) == 2 and inner[0][1] < 0 < inner[1][1], shell
+TIE = SW_AT - 0.9                                          # between the pins and the two pegs
+line('/GND', B, [S(*inner[0]), S(TIE, -2.9), S(TIE, 2.9), S(*inner[1])], GND_W)
+line('/GND', B, [S(*pins['3']), S(TIE, pins['3'][1])], GND_W)
+line('/GND', B, [S(*inner[0]), S(SW_AT - 2.15, inner[0][1])], GND_W)
+via('/GND', *S(SW_AT - 2.15, inner[0][1]))
+for tab in outer:
+    line('/GND', B, [S(*tab), S(17.4, math.copysign(2.4, tab[1])), S(18.6, 0)], GND_W)
+
+# D4 and D2 pass between the inner and outer shell tabs on each side and go
+# round the outside of the two pegs under the body
+for name, r, lane, peak, turn in (('/LED4', R_D4, SW_AT - 0.25, SW_AT + 0.85, 1.8),
+                                  ('/LED2', R_D2, SW_AT + 0.35, SW_AT + 1.35, 1.9)):
+    line(name, B, [polar(r, SW_IN), S(lane, 4.5), S(lane, 2.9), S(peak, turn),
+                   S(peak, -turn), S(lane, -2.9), S(lane, -4.5), polar(r, SW_OUT)])
+arc_to_arm('/LED4', R_D4, SW_OUT, ARMS['D4'], R_PAD1)
+arc_to_arm('/LED2', R_D2, SW_OUT, ARMS['D2'], R_PAD1)
 
 # --------------------------------------------------------------------------
 # Zones
@@ -591,52 +755,18 @@ for layer in (F, B):
     board.Add(z)
 
 # --------------------------------------------------------------------------
-# Silkscreen: a crystal around the button on the front, a signature on the back
+# Silkscreen: nothing on the front, a signature on the back
 # --------------------------------------------------------------------------
-SILK_W = 0.3
-HEX = 5.2                               # hexagon around the button
-SPOKE_END = 23.5                        # arm spokes stop short of the resistors' side
-BRANCHES = ((9.5, 3.2), (13.5, 2.8), (17.5, 2.3), (21.0, 1.7))   # (along spoke, length)
-MINOR_END = 17.0                        # spokes into the lobes between arms
-MINOR_BRANCHES = ((9.0, 2.0), (12.5, 1.6))
 SIGNATURE = 'Matias 2026'
-SIGNATURE_AT = (0.0, -14.0)             # between the cell and the top arm
+SIGNATURE_AT = (15.3, 0.0)              # right-hand lobe (seen from the front), reading upwards
 
-
-def silk(pts, layer=pcbnew.F_SilkS):
-    for a, b in zip(pts, pts[1:]):
-        s = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_SEGMENT)
-        s.SetStart(V(*a))
-        s.SetEnd(V(*b))
-        s.SetLayer(layer)
-        s.SetWidth(MM(SILK_W))
-        board.Add(s)
-
-
-def spoke(deg, start, end, branches):
-    silk([on_arm(deg, start), on_arm(deg, end)])
-    for at, length in branches:
-        for side in (-1, 1):
-            silk([on_arm(deg, at),
-                  on_arm(deg, at + length * 0.5, side * length * 0.866)])
-
-
-silk([polar(HEX, a) for a in range(-90, 271, 60)])
-for deg in sorted(ARMS.values()):
-    spoke(deg, HEX, SPOKE_END, BRANCHES)
-    spoke(deg + 30, HEX * 0.866, MINOR_END, MINOR_BRANCHES)
-    dot = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_CIRCLE)
-    dot.SetCenter(V(*polar(MINOR_END + 1.3, deg + 30)))
-    dot.SetEnd(V(*polar(MINOR_END + 1.8, deg + 30)))
-    dot.SetLayer(pcbnew.F_SilkS)
-    dot.SetWidth(MM(SILK_W))
-    board.Add(dot)
 
 sig = pcbnew.PCB_TEXT(board)
 sig.SetText(SIGNATURE)
 sig.SetLayer(pcbnew.B_SilkS)
 sig.SetMirrored(True)
 sig.SetPosition(V(*SIGNATURE_AT))
+sig.SetTextAngleDegrees(90)
 sig.SetTextSize(pcbnew.VECTOR2I(MM(1.2), MM(1.3)))
 sig.SetTextThickness(MM(0.2))
 sig.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_CENTER)

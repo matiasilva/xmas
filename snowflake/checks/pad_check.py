@@ -53,7 +53,17 @@ LED_ANODE_PIN = {'XL-3216UBC-FB': '2'}
 # the part's terminal 1 goes on pad 2.
 LED_PIN1_ON_PAD = '2'
 
-# XUNPU TS-1088-AR02016 (LCSC C720477): two-terminal SPST, either way round.
+# Same datasheet, table 3-2: ADC input on each port pin.
+ADC_INPUTS = {'PB1': 0, 'PA3': 1, 'PA4': 2, 'PA6': 3, 'PA7': 4, 'PC0': 5, 'PB6': 6, 'PB0': 7}
+
+# UMW LMV321 datasheet May 2025, page 1, SOT23-5 (LMV321IDBVR, LCSC C3014306).
+U2_PINS = {'1': ('+IN', '/MIC_OUT'), '2': ('VSS', GND), '3': ('-IN', '/AMP_N'),
+           '4': ('OUT', '/AUDIO'), '5': ('VDD', VCC)}
+# LinkMems LMA2718B381-OA7 datasheet M039 v1.2, page 5 (LCSC C5373222).
+MK1_PINS = {'1': ('OUT', '/MIC_OUT'), '2': ('GND', GND), '3': ('VDD', VCC), '4': ('GND', GND)}
+# Shou Han MSK12C02 datasheet (LCSC C431540), page 1 circuit diagram: pin 2 is the
+# common, pins 1 and 3 are the throws, pin 4 is the shell.
+SW1_NETS = {'1': None, '2': '/BAT_N', '3': GND, 'SH': GND}
 # J1 has no datasheet; it is checked against the pin-out the pogo jig expects.
 J1_LEGEND = {'1': GND, '2': VCC, '3': '/SWDIO', '4': '/SWCLK', '5': '/NRST'}
 LEGEND_NAMES = {GND: 'GND', VCC: 'VTref', '/SWDIO': 'SWDIO', '/SWCLK': 'SWCLK', '/NRST': 'NRST'}
@@ -106,14 +116,19 @@ def check_u1(board):
         record('PASS' if ok else 'FAIL', 'U1',
                '%s on pin %s (%s): %s %s' % (net, pins[0], port, channel,
                                               'is available' if ok else 'is NOT available on this pin'))
-    used = set(U1_FIXED.values()) | set(PWM_PLAN) | {'/BTN'}
+    used = set(U1_FIXED.values()) | set(PWM_PLAN) | {'/AUDIO'}
     for pin, name in U1_PINS.items():
         net = u1.net(pin)
         if net not in used and not net.startswith('unconnected-'):
             record('FAIL', 'U1', 'pin %s (%s) carries unexpected net %s' % (pin, name, net))
-    btn = [p for p in U1_PINS if u1.net(p) == '/BTN']
-    record('PASS' if len(btn) == 1 else 'FAIL', 'U1',
-           'button net is on pin %s (%s)' % (btn[0], U1_PINS[btn[0]]) if len(btn) == 1 else 'button net is on %d pins' % len(btn))
+    audio = [p for p in U1_PINS if u1.net(p) == '/AUDIO']
+    if len(audio) != 1:
+        record('FAIL', 'U1', 'amplifier output is on %d pins' % len(audio))
+    else:
+        port = U1_PINS[audio[0]].split('/')[0]
+        ok = port in ADC_INPUTS
+        record('PASS' if ok else 'FAIL', 'U1', 'amplifier output on pin %s (%s): %s' % (
+            audio[0], port, 'ADC_IN%d' % ADC_INPUTS[port] if ok else 'not an ADC input'))
 
 
 def check_leds(board):
@@ -137,11 +152,23 @@ def check_leds(board):
                'fitted the other way round it will not light' % LED_PIN1_ON_PAD)
 
 
-def check_sw2(board):
-    sw = board['SW2']
-    nets = {sw.net('1'), sw.net('2')}
-    record('PASS' if nets == {'/BTN', GND} else 'FAIL', 'SW2',
-           '%s: terminals carry %s (part is symmetrical)' % (sw.value, ' and '.join(sorted(nets))))
+def check_pins(board, ref, pins):
+    fp = board[ref]
+    for pad, (name, want) in sorted(pins.items()):
+        got = fp.net(pad)
+        record('PASS' if got == want else 'FAIL', ref,
+               'pin %s (%s) carries %s%s' % (pad, name, got, '' if got == want else ', expected ' + want))
+
+
+def check_power_switch(board):
+    sw, bt = board['SW1'], board['BT1']
+    for pad, want in sorted(SW1_NETS.items()):
+        got = sw.net(pad)
+        ok = got.startswith('unconnected-') if want is None else got == want
+        record('PASS' if ok else 'FAIL', 'SW1', 'pad %s carries %s' % (pad, got))
+    ok = bt.net('1') == VCC and bt.net('2') == '/BAT_N'
+    record('PASS' if ok else 'FAIL', 'BT1',
+           'clip tabs carry %s, centre contact carries %s (switched to ground by SW1)' % (bt.net('1'), bt.net('2')))
 
 
 def check_j1(board):
@@ -158,7 +185,11 @@ def main():
     board = Board(path)
     check_u1(board)
     check_leds(board)
-    check_sw2(board)
+    check_pins(board, 'U2', U2_PINS)
+    check_pins(board, 'MK1', MK1_PINS)
+    record('CONDITION', 'MK1', 'the datasheet numbers the pads in a view of the part from below; the footprint '
+           'mirrors it (pad 1, OUT, on the left with the small pads at the top, seen from above)')
+    check_power_switch(board)
     check_j1(board)
     for ref, why in NOT_CHECKED.items():
         if ref in board.footprints:
