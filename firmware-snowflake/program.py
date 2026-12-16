@@ -17,7 +17,7 @@ To find out why a board is not working:
 
     make ledtest            (or: ./program.py --test build/test.bin)
 
-programs a test firmware instead, which holds all six LEDs on at full
+programs a test firmware instead, which holds all 18 LEDs on at full
 brightness. It checks from the
 probe that every LED pin is really high, then tells you what to look for.
 Program the real firmware again afterwards.
@@ -61,14 +61,15 @@ ADC_CR_ADEN = 1 << 0
 ADC_DR = 0x40012440
 GPIOA_IDR = 0x50000010
 GPIOB_IDR = 0x50000410
-# LED, position, port IDR, pin number, MCU package pin
+# An arm's three LEDs (two prong ends and the tip, each with its own
+# resistor) are on one pin: LEDs, arm, port IDR, pin number, MCU package pin
 LEDS = (
-    ('D1', 'lower left', GPIOA_IDR, 5, 18),
-    ('D2', 'lower right', GPIOA_IDR, 0, 13),
-    ('D3', 'bottom', GPIOA_IDR, 1, 14),
-    ('D4', 'upper right', GPIOB_IDR, 1, 11),
-    ('D5', 'upper left', GPIOA_IDR, 7, 20),
-    ('D6', 'top', GPIOB_IDR, 2, 10),
+    ('D1-D3', 'lower left', GPIOA_IDR, 5, 18),
+    ('D4-D6', 'lower right', GPIOA_IDR, 0, 13),
+    ('D7-D9', 'bottom', GPIOA_IDR, 1, 14),
+    ('D10-D12', 'upper right', GPIOB_IDR, 1, 11),
+    ('D13-D15', 'upper left', GPIOA_IDR, 7, 20),
+    ('D16-D18', 'top', GPIOB_IDR, 2, 10),
 )
 
 SPINNER = '|/-\\'
@@ -386,8 +387,8 @@ def main():
 
     say(f'{BOLD}{args.image}: {len(image)} bytes')
     if args.test:
-        say('TEST FIRMWARE: all six LEDs on at full brightness.', YELLOW)
-        say('It draws about 7 mA all the time. Program the real firmware afterwards.', YELLOW)
+        say('TEST FIRMWARE: all 18 LEDs on at full brightness.', YELLOW)
+        say('It draws about 10 mA all the time. Program the real firmware afterwards.', YELLOW)
     while True:
         say(f'\n{BOLD}Press the probe onto the board and hold it.')
         waiting_since = time.monotonic()
@@ -443,11 +444,11 @@ def main():
             play('Glass', sound)
             ok = True
             if args.test:
-                say('All six LEDs should now be lit.')
+                say('All 18 LEDs should now be lit, three on each arm.')
                 say('The MCU drives every LED pin high, so for an LED that stays dark check '
                     'the LED (fitted the right way round?), its resistor and the joints:')
                 for led, position, port, pin, package_pin in LEDS:
-                    say(f'  {led}  {position:<12} {"PA" if port == GPIOA_IDR else "PB"}{pin}, '
+                    say(f'  {led:<8} {position:<12} {"PA" if port == GPIOA_IDR else "PB"}{pin}, '
                         f'MCU pin {package_pin}')
         finally:
             try:

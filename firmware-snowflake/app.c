@@ -2,8 +2,16 @@
  * Audio filters and the mapping from sound to LED brightness for the
  * snowflake ornament. No hardware access: see app.h.
  *
+ * What the LEDs show is the rhythm of the sound more than its loudness. A
+ * voice rises and falls four or five times a second, once per syllable, and
+ * music has its beats; an arm flashes when its band of frequencies gets
+ * louder and fades in about 0.15 s. A sound that just carries on leaves a
+ * low glow. Brightness is relative to the loudest sound of the last few
+ * seconds, so a quiet voice lights the arms as fully as loud music does.
+ *
  * The CPU has 384 cycles per sample and no fast multiplier, so the per-sample
- * work is shifts and adds only. Everything else runs once per frame.
+ * work is shifts and adds only. Everything else runs once per frame, on
+ * levels kept in logarithmic units.
  */
 #include "app.h"
 
@@ -25,8 +33,8 @@ static uint8_t level[CH_COUNT];
 
 static struct {
     int32_t dc;                /* running mean, times 64 */
-    int32_t b1, b2;            /* low-pass, two stages, about 1 kHz */
-    int32_t a1, a2;            /* low-pass, two stages, about 250 Hz */
+    int32_t b1, b2;            /* low-pass, two stages, about 1.5 kHz */
+    int32_t a1, a2;            /* low-pass, two stages, about 300 Hz */
     int32_t mid_lp, high_lp;   /* second stages of the two high-passes */
     uint32_t sum[BAND_COUNT];  /* sum of each band's magnitude this frame */
     uint32_t count;
@@ -44,7 +52,7 @@ static uint32_t magnitude(int32_t v)
 bool app_sample(uint32_t adc)
 {
     int32_t x = (int32_t)(adc << FRACTION);
-    int32_t y, mid, high;
+    int32_t y, d, mid, high;
 
     /* Remove the resting level: a high-pass at about 20 Hz. It also follows
      * the small shifts that come from the LEDs loading the cell. */
@@ -52,12 +60,14 @@ bool app_sample(uint32_t adc)
     y = x - (filter.dc >> 6);
 
     /* Every stage is one-pole, and each band edge has two of them: about
-     * 12 dB per octave. High is what the 1 kHz low-pass removes, mid is
-     * what the 250 Hz low-pass removes from the rest, low is what is left. */
+     * 12 dB per octave. High is what the upper low-pass removes, mid is
+     * what the lower low-pass removes from the rest, low is what is left. */
     high = y - filter.b1;
-    filter.b1 += high >> 1;
-    filter.b2 += (filter.b1 - filter.b2) >> 1;
-    filter.high_lp += (high - filter.high_lp) >> 1;
+    filter.b1 += high - (high >> 2);
+    d = filter.b1 - filter.b2;
+    filter.b2 += d - (d >> 2);
+    d = high - filter.high_lp;
+    filter.high_lp += d - (d >> 2);
     high -= filter.high_lp;
 
     mid = filter.b2 - filter.a1;
@@ -80,53 +90,97 @@ bool app_sample(uint32_t adc)
     return true;
 }
 
-/* ---- Per frame: loudness of each band ------------------------------------ */
+/* ---- Per frame: how loud each band is, and whether it just got louder ---- */
 
-/* A band's mean magnitude this frame is in units of 1/16 ADC count. Its
- * noise floor follows the quiet frames: it moves a quarter of the way down
- * to any quieter frame, and otherwise creeps up, doubling in about 11 s.
- * Moving only part of the way matters: background noise such as a fan
- * varies about threefold from frame to frame, and a floor that jumped to
- * the single quietest frame would sit far below most of them.
- *
- * A band only counts as sound when it is more than 2.5 times its floor.
- * So steady noise stays dark, and a steady tone fades out after a while. */
-static uint32_t floor_level[BAND_COUNT];
-static uint8_t loudness[BAND_COUNT];
-
-/* Four levels per doubling: level 1 at 2 ADC counts above the gate, level 32
- * at about 450. */
-#define QUIETEST 32u
-static unsigned to_level(uint32_t above)
+/* Loudness in steps of a quarter of a doubling (1.5 dB): 0 for a mean of a
+ * quarter of an ADC count or less, 4 more for each doubling above that. */
+static unsigned log_level(uint32_t mean)
 {
     unsigned octave = 0;
-    unsigned value;
 
-    if (above < QUIETEST)
+    if (mean < 4)
         return 0;
-    while (above >= 8) {
-        above >>= 1;
+    while (mean >= 8) {
+        mean >>= 1;
         octave++;
     }
-    /* `above` is now 4..7: the top bit and two bits of fraction. */
-    value = 4 * octave + (above & 3u) - 11;
-    return value > LEVEL_MAX ? LEVEL_MAX : value;
+    return 4 * octave + (mean & 3u);
 }
+
+static struct {
+    /* The background: it moves a quarter of the way down to any quieter
+     * frame and otherwise creeps up, doubling in 8 s. Moving only part of
+     * the way matters: noise such as a fan's varies about threefold from
+     * frame to frame, and a floor at the single quietest frame would sit
+     * far below most of them. */
+    uint8_t floor;
+    /* Where the band has been lately. It follows a rise half way per frame
+     * and a fall a quarter of the way, so a syllable or a beat stands above
+     * it for a frame or two and a steady sound does not. */
+    uint8_t recent;
+} band[BAND_COUNT];
+
+#define GATE 6u     /* a band counts as sound this far above its floor: 2.8 times */
+#define ONSET 3u    /* and as getting louder this far above `recent`: 1.7 times */
+
+/* The loudest any band has been lately, falling 3 dB a second. Brightness is
+ * measured down from here: full at the reference, dark 24 dB below it.
+ *
+ * Voices and most music have far less in the high band than lower down, so
+ * before the comparison the high band is counted as TILT louder than it
+ * measured; without that the upper arms would rarely light. */
+static const uint8_t tilt[BAND_COUNT] = {[BAND_HIGH] = 6}; /* 9 dB */
+static uint8_t reference;
+
+static uint8_t shown[BAND_COUNT];   /* brightness for the band's sound, 0..32 */
+static bool onset[BAND_COUNT];
 
 static void measure(uint32_t frame)
 {
+    unsigned loud[BAND_COUNT], above[BAND_COUNT];
+
+    if ((frame & 15u) == 0 && reference > 0)
+        reference--;
     for (unsigned b = 0; b < BAND_COUNT; b++) {
-        uint32_t mean = frame_sum[b] >> 8;
-        uint32_t gate;
+        static uint32_t before;
+        uint32_t sum = frame_sum[b];
+        unsigned now, gate;
+
+        /* The low band has few cycles in a frame, so its level jumps about
+         * from one frame to the next even for steady noise: average two. */
+        if (b == BAND_LOW) {
+            sum = (sum + before) >> 1;
+            before = frame_sum[b];
+        }
+        now = log_level(sum >> 8);
 
         if (frame == 0)
-            floor_level[b] = mean;
-        else if (mean < floor_level[b])
-            floor_level[b] -= (floor_level[b] - mean + 3) >> 2;
-        else if ((frame & 7u) == 0)
-            floor_level[b] += (floor_level[b] >> 6) + 1;
-        gate = (5 * floor_level[b]) >> 1;
-        loudness[b] = mean > gate ? to_level(mean - gate) : 0;
+            band[b].floor = now;
+        else if (now < band[b].floor)
+            band[b].floor -= (band[b].floor - now + 3) >> 2;
+        else if ((frame & 63u) == 0)
+            band[b].floor++;
+        gate = band[b].floor + GATE;
+
+        onset[b] = now > gate && now >= band[b].recent + ONSET;
+        if (now > band[b].recent)
+            band[b].recent += (now - band[b].recent + 1) >> 1;
+        else
+            band[b].recent -= (band[b].recent - now + 3) >> 2;
+
+        above[b] = now > gate ? now - gate : 0;
+        loud[b] = above[b] ? now + tilt[b] : 0;
+        if (loud[b] > reference)
+            reference = loud[b];
+    }
+    for (unsigned b = 0; b < BAND_COUNT; b++) {
+        unsigned below = 2 * (reference - loud[b]);
+        unsigned bright = below < LEVEL_MAX ? LEVEL_MAX - below : 0;
+        /* Near its floor a band cannot be trusted with full brightness,
+         * however quiet everything else is. */
+        unsigned trust = 3 * above[b];
+
+        shown[b] = bright < trust ? bright : trust;
     }
 }
 
@@ -159,12 +213,15 @@ static void show_sweep(uint32_t t)
 
 static void raise(unsigned channel, unsigned to)
 {
+    if (to > LEVEL_MAX)
+        to = LEVEL_MAX;
     if (level[channel] < to)
         level[channel] = to;
 }
 
-/* Quiet room: one arm at a time glows dimly, about every 1.7 s, so the
- * ornament does not look switched off. */
+/* Quiet room: one arm at a time (or the upper pair, which is one channel)
+ * glows dimly, about every 1.7 s, so the ornament does not look switched
+ * off. */
 #define IDLE_LEVEL 14
 static void show_idle(void)
 {
@@ -181,11 +238,18 @@ static void show_idle(void)
     }
 }
 
+#define FADE 4      /* levels per frame: a flash is down to an eighth in 0.15 s */
+#define GLOW 12     /* a sound that carries on shows this far below its flash */
+#define POP 4       /* and a flash this far above, if there is room */
+
 void app_frame(void)
 {
+    static const uint8_t first[BAND_COUNT] = {
+        [BAND_LOW] = CH_BOTTOM, [BAND_MID] = CH_LOWER_RIGHT, [BAND_HIGH] = CH_UPPER,
+    };
     static uint32_t frame;
     static uint32_t quiet; /* frames since the last sound */
-    unsigned loudest = 0;
+    bool sound = false;
 
     measure(frame);
     if (frame < BOOT_FRAMES) {
@@ -196,19 +260,25 @@ void app_frame(void)
     }
     frame++;
 
-    /* Each arm jumps up with its band and fades out over half a second. */
     for (unsigned c = 0; c < CH_COUNT; c++)
-        level[c] = level[c] > 2 ? level[c] - 2 : 0;
-    for (unsigned b = 0; b < BAND_COUNT; b++)
-        if (loudness[b] > loudest)
-            loudest = loudness[b];
-    raise(CH_BOTTOM, loudness[BAND_LOW]);
-    raise(CH_LOWER_LEFT, loudness[BAND_MID]);
-    raise(CH_LOWER_RIGHT, loudness[BAND_MID]);
-    raise(CH_UPPER, loudness[BAND_HIGH]);
-    raise(CH_TOP, loudest);
+        level[c] = level[c] > FADE ? level[c] - FADE : 0;
+    for (unsigned b = 0; b < BAND_COUNT; b++) {
+        unsigned to;
 
-    if (loudest > 0)
+        if (shown[b] == 0)
+            continue;
+        sound = true;
+        to = onset[b] ? shown[b] + POP : shown[b] > GLOW ? shown[b] - GLOW : 0;
+        raise(first[b], to);
+        if (b == BAND_MID)
+            raise(CH_LOWER_LEFT, to);
+        /* The top arm follows every syllable and beat, whichever band it
+         * is in, and none of the glow. */
+        if (onset[b])
+            raise(CH_TOP, to);
+    }
+
+    if (sound)
         quiet = 0;
     else if (quiet < IDLE_FRAMES)
         quiet++;
@@ -221,7 +291,7 @@ uint32_t app_duty(unsigned channel)
     return gamma_table[level[channel]];
 }
 
-unsigned app_loudness(unsigned band)
+unsigned app_loudness(unsigned b)
 {
-    return loudness[band];
+    return shown[b];
 }

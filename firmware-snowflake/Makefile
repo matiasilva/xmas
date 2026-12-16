@@ -14,7 +14,7 @@
 #   make flash    program the board through a CMSIS-DAP probe
 #   make program  programming station: press the spring-pin probe on a board,
 #                 it programs and checks it and says when to let go (needs uv)
-#   make ledtest  same station, but loads a test firmware that holds all six
+#   make ledtest  same station, but loads a test firmware that holds all 18
 #                 LEDs on at full brightness, to find out why a board is not
 #                 working. Load the real firmware again afterwards with
 #                 make program.

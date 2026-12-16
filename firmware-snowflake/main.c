@@ -55,8 +55,8 @@ static volatile bool frame_due;
 /* The LEDs are active high (pin, resistor, LED, ground), so every channel is
  * active-high PWM. Half of the channels use PWM mode 1 (on at the start of
  * the period) and half mode 2 (on at the end). With the on-time capped at
- * DUTY_MAX the two halves never overlap, so at most three LEDs draw current
- * at once, and none switches in the middle of the period. */
+ * DUTY_MAX the two halves never overlap, so at most three arms (nine LEDs)
+ * draw current at once, and none switches in the middle of the period. */
 static void leds_write(void)
 {
     TIM_CCR1(TIM1) = app_duty(CH_LOWER_RIGHT);
@@ -138,9 +138,9 @@ static void start(void)
 
 #ifdef LED_TEST
 /* Test build (make ledtest): every LED pin is a plain output held high, so
- * all six LEDs are on continuously at full current, with no timers, no
+ * all 18 LEDs are on continuously at full current, with no timers, no
  * interrupts and no sleep. The MCU stays awake on the fast clock, so a probe
- * can always attach. Draws about 6 mA for the LEDs plus the running MCU: do
+ * can always attach. Draws about 10 mA for the LEDs plus the running MCU: do
  * not leave a coin cell in a board that has this loaded. */
 static void led_test(void)
 {

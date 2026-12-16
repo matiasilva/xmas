@@ -4,7 +4,10 @@
  * code runs on the MCU (main.c) and in the host tests (test.c).
  *
  * The ornament has no button: the slide switch connects the cell, the LEDs
- * sweep once to show it is on, and from then on they follow the microphone.
+ * sweep once to show it is on, and from then on they follow the microphone:
+ * an arm flashes each time its band of frequencies gets louder (a syllable,
+ * a beat), the top arm flashes with all of them, and brightness is relative
+ * to the loudest sound of the last few seconds. See app.c.
  */
 #ifndef APP_H
 #define APP_H
@@ -26,23 +29,26 @@
 #define BOOT_FRAMES 64  /* the sweep after power-on: 2 s */
 #define IDLE_FRAMES 96  /* quiet for 3 s: start the slow twinkle */
 
-/* PWM channels, top of the snowflake to bottom. D4 and D5, the upper pair,
- * share one channel in hardware. */
+/* PWM channels, top of the snowflake to bottom. A channel lights a whole arm:
+ * its three LEDs (two prong ends and the tip) are on one MCU pin. The two
+ * upper arms are on two pins of the same timer channel, so they are one
+ * channel of six LEDs. */
 enum {
-    CH_TOP,         /* D6,     TIM1 CH3 */
-    CH_UPPER,       /* D4, D5, TIM1 CH4 */
-    CH_LOWER_RIGHT, /* D2,     TIM1 CH1 */
-    CH_LOWER_LEFT,  /* D1,     TIM14 CH1 */
-    CH_BOTTOM,      /* D3,     TIM1 CH2 */
+    CH_TOP,         /* LED6: D16..D18,         TIM1 CH3 */
+    CH_UPPER,       /* LED4, LED5: D10..D15,   TIM1 CH4 */
+    CH_LOWER_RIGHT, /* LED2: D4..D6,           TIM1 CH1 */
+    CH_LOWER_LEFT,  /* LED1: D1..D3,           TIM14 CH1 */
+    CH_BOTTOM,      /* LED3: D7..D9,           TIM1 CH2 */
     CH_COUNT
 };
 
-/* Frequency bands. The split points are approximate: the filters are gentle
- * (12 dB per octave), so a loud tone also shows dimly in the band next door. */
+/* Frequency bands, chosen for a voice. The split points are approximate: the
+ * filters are gentle (12 dB per octave), so a tone also shows, dimmer, in the
+ * band next door. */
 enum {
-    BAND_LOW,  /* below about 300 Hz: lights the bottom arm */
-    BAND_MID,  /* 300 to 900 Hz:      lights the lower pair */
-    BAND_HIGH, /* above 900 Hz:       lights the upper pair */
+    BAND_LOW,  /* below about 300 Hz, a voice's pitch: the bottom arm */
+    BAND_MID,  /* 300 Hz to 1.5 kHz, its vowels:       the lower pair */
+    BAND_HIGH, /* above 1.5 kHz, "s" and "t":          the upper pair */
     BAND_COUNT
 };
 
@@ -56,7 +62,9 @@ void app_frame(void);
 /* A channel's PWM on-time out of PWM_PERIOD. Never more than DUTY_MAX. */
 uint32_t app_duty(unsigned channel);
 
-/* A band's loudness in the last frame, 0..32. For the tests. */
+/* How brightly a band's sound was shown in the last frame, 0..32, relative to
+ * the loudest sound of the last few seconds; 0 if the band is at its
+ * background level. For the tests and the simulator. */
 unsigned app_loudness(unsigned band);
 
 #endif
