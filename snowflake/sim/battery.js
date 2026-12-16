@@ -1,4 +1,4 @@
-// Battery life estimate for the snowflake: a CR2032 feeding six blue LEDs,
+// Battery life estimate for the snowflake: a CR2032 feeding 18 blue LEDs,
 // each through 220 ohm from an MCU pin, the MCU, the microphone and its
 // amplifier.
 //
@@ -10,6 +10,7 @@
 
 export const SERIES = 220;          // R1..R6, ohms
 export const PIN = 40;              // MCU pin driving high, ohms (assumed)
+export const PER_PIN = 3;           // LEDs on each pin: an arm's three light together
 // Everything but the LEDs, mA, whenever the switch is on. A guess: the MCU
 // at 3 MHz, asleep between samples, with its ADC (0.3 to 0.5; the datasheet
 // gives no figure for 3 MHz), plus 0.165 for the microphone and amplifier.
@@ -20,7 +21,7 @@ export const CAPACITY_MAH = 225;    // CR2032 to 2.0 V at a light load
 // PWM channels in firmware order: how many LEDs each drives, and whether it
 // is on at the start of the PWM period or at the end (main.c, leds_write).
 // Peak duty is 160 of 384, so the two halves never overlap.
-const CHANNEL_LEDS = [1, 2, 1, 1, 1];
+const CHANNEL_LEDS = [3, 6, 3, 3, 3];
 const AT_START = [true, false, true, false, true];
 
 // Forward voltage classes, as volts at 20 mA.
@@ -53,7 +54,7 @@ export function cell(used) {
 function ledCurrent(n, { volts, ohms }, vf20) {
   if (n === 0) return 0;
   const rail = volts - ohms * BASE_MA / 1000;
-  const drop = ma => ledVolts(ma, vf20) + ma / 1000 * (SERIES + PIN + n * ohms);
+  const drop = ma => ledVolts(ma, vf20) + ma / 1000 * (SERIES + PER_PIN * PIN + n * ohms);
   if (drop(1e-6) >= rail) return 0;
   let lo = 1e-6, hi = 20;
   for (let k = 0; k < 40; k++) {
@@ -63,9 +64,10 @@ function ledCurrent(n, { volts, ohms }, vf20) {
   return lo;
 }
 
-// Table of ledCurrent for 0..3 LEDs lit, for one state of the cell.
+// Table of ledCurrent for 0..9 LEDs lit (the most in either half of the
+// PWM period), for one state of the cell.
 function table(state, vf20) {
-  return [0, 1, 2, 3].map(n => ledCurrent(n, state, vf20));
+  return Array.from({ length: 10 }, (_, n) => ledCurrent(n, state, vf20));
 }
 
 // Average LED current over one PWM period, mA, summed over all LEDs, for

@@ -1179,432 +1179,6 @@
 		)
 	)
 	(symbol
-		(lib_id "tree:LED_ReversePolarity")
-		(at 50.8 76.2 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "397fe995-dcb5-48d2-8eee-88fe29ca8c53")
-		(property "Reference" "D1"
-			(at 50.8 72.39 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "XL-3216UBC-FB"
-			(at 50.8 80.01 0)
-			(effects
-				(font
-					(size 1 1)
-				)
-			)
-		)
-		(property "Footprint" "tree:LED_1206_ReverseMount_XL-3216_Slot2.1x3.2mm_Ring5mm"
-			(at 50.8 76.2 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 50.8 76.2 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Light emitting diode. Symbol pin 1 is the anode. On the XL-3216UBC-FB the anode is terminal 2, the unmarked end"
-			(at 50.8 76.2 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C3646941" (at 50.8 76.2 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Color" "Blue" (at 50.8 76.2 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(pin "1"
-			(uuid "078171d4-9fdc-4106-9b4f-d68a4670a5a0")
-		)
-		(pin "2"
-			(uuid "7865da56-8d9f-41f8-b4eb-1a8bf9e58d67")
-		)
-		(instances
-			(project "snowflake"
-				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
-					(reference "D1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "tree:LED_ReversePolarity")
-		(at 71.12 76.2 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "812c5e52-3e2a-4037-8086-5f5f55dda85c")
-		(property "Reference" "D2"
-			(at 71.12 72.39 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "XL-3216UBC-FB"
-			(at 71.12 80.01 0)
-			(effects
-				(font
-					(size 1 1)
-				)
-			)
-		)
-		(property "Footprint" "tree:LED_1206_ReverseMount_XL-3216_Slot2.1x3.2mm_Ring5mm"
-			(at 71.12 76.2 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 71.12 76.2 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Light emitting diode. Symbol pin 1 is the anode. On the XL-3216UBC-FB the anode is terminal 2, the unmarked end"
-			(at 71.12 76.2 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C3646941" (at 71.12 76.2 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Color" "Blue" (at 71.12 76.2 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(pin "1"
-			(uuid "87e52e73-beaa-4346-a78f-d68e546ce6eb")
-		)
-		(pin "2"
-			(uuid "d09b564b-f1ee-480f-85ce-95e2e47dbb44")
-		)
-		(instances
-			(project "snowflake"
-				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
-					(reference "D2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "tree:LED_ReversePolarity")
-		(at 91.44 76.2 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "5cedc652-e943-4077-9575-d385518a8273")
-		(property "Reference" "D3"
-			(at 91.44 72.39 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "XL-3216UBC-FB"
-			(at 91.44 80.01 0)
-			(effects
-				(font
-					(size 1 1)
-				)
-			)
-		)
-		(property "Footprint" "tree:LED_1206_ReverseMount_XL-3216_Slot2.1x3.2mm_Ring5mm"
-			(at 91.44 76.2 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 91.44 76.2 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Light emitting diode. Symbol pin 1 is the anode. On the XL-3216UBC-FB the anode is terminal 2, the unmarked end"
-			(at 91.44 76.2 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C3646941" (at 91.44 76.2 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Color" "Blue" (at 91.44 76.2 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(pin "1"
-			(uuid "ada2658b-99ee-4c16-8101-0c775e1ed8b1")
-		)
-		(pin "2"
-			(uuid "27cc5a06-e617-4e24-99de-2ba9473c602d")
-		)
-		(instances
-			(project "snowflake"
-				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
-					(reference "D3")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "tree:LED_ReversePolarity")
-		(at 111.76 76.2 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "ef6b6d31-45ae-45b2-8a25-0cd19d871aea")
-		(property "Reference" "D4"
-			(at 111.76 72.39 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "XL-3216UBC-FB"
-			(at 111.76 80.01 0)
-			(effects
-				(font
-					(size 1 1)
-				)
-			)
-		)
-		(property "Footprint" "tree:LED_1206_ReverseMount_XL-3216_Slot2.1x3.2mm_Ring5mm"
-			(at 111.76 76.2 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 111.76 76.2 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Light emitting diode. Symbol pin 1 is the anode. On the XL-3216UBC-FB the anode is terminal 2, the unmarked end"
-			(at 111.76 76.2 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C3646941" (at 111.76 76.2 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Color" "Blue" (at 111.76 76.2 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(pin "1"
-			(uuid "743e10e6-3ba0-4230-b9fd-25c4140ad23f")
-		)
-		(pin "2"
-			(uuid "5a35ea74-2374-4243-94c5-eee039d9c198")
-		)
-		(instances
-			(project "snowflake"
-				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
-					(reference "D4")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "tree:LED_ReversePolarity")
-		(at 132.08 76.2 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "009363f1-8270-413d-9dab-12ca1497dacb")
-		(property "Reference" "D5"
-			(at 132.08 72.39 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "XL-3216UBC-FB"
-			(at 132.08 80.01 0)
-			(effects
-				(font
-					(size 1 1)
-				)
-			)
-		)
-		(property "Footprint" "tree:LED_1206_ReverseMount_XL-3216_Slot2.1x3.2mm_Ring5mm"
-			(at 132.08 76.2 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 132.08 76.2 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Light emitting diode. Symbol pin 1 is the anode. On the XL-3216UBC-FB the anode is terminal 2, the unmarked end"
-			(at 132.08 76.2 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C3646941" (at 132.08 76.2 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Color" "Blue" (at 132.08 76.2 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(pin "1"
-			(uuid "7c39bd58-1546-4bb6-82dd-282b4cbb8815")
-		)
-		(pin "2"
-			(uuid "112bdc7c-2b20-4aac-874c-a59007690526")
-		)
-		(instances
-			(project "snowflake"
-				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
-					(reference "D5")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "tree:LED_ReversePolarity")
-		(at 152.4 76.2 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "d2bbe21f-4c06-468c-b935-35ea0afe1eea")
-		(property "Reference" "D6"
-			(at 152.4 72.39 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "XL-3216UBC-FB"
-			(at 152.4 80.01 0)
-			(effects
-				(font
-					(size 1 1)
-				)
-			)
-		)
-		(property "Footprint" "tree:LED_1206_ReverseMount_XL-3216_Slot2.1x3.2mm_Ring5mm"
-			(at 152.4 76.2 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 152.4 76.2 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Light emitting diode. Symbol pin 1 is the anode. On the XL-3216UBC-FB the anode is terminal 2, the unmarked end"
-			(at 152.4 76.2 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C3646941" (at 152.4 76.2 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Color" "Blue" (at 152.4 76.2 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(pin "1"
-			(uuid "c52791b3-19d1-489b-8626-ab88c3a0d978")
-		)
-		(pin "2"
-			(uuid "b397724e-894f-4851-8cdb-c4a092ccdf05")
-		)
-		(instances
-			(project "snowflake"
-				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
-					(reference "D6")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "tree:PY32F002BF15U")
 		(at 101.6 127.0 0)
 		(unit 1)
@@ -1652,180 +1226,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:R")
-		(at 54.61 68.58 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "84b1c236-8df0-4249-ac4a-7a72f222f7be")
-		(property "Reference" "R1" (at 57.15 67.31 0) (effects (font (size 1.27 1.27)) (justify left)))
-		(property "Value" "220" (at 57.15 69.85 0) (effects (font (size 1.27 1.27)) (justify left)))
-		(property "Footprint" "tree:R_0603_1608Metric" (at 54.61 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Datasheet" "" (at 54.61 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Description" "Resistor" (at 54.61 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "LCSC" "C22962" (at 54.61 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "dd084d40-8296-4a09-affa-9071e3d1811d"))
-		(pin "2" (uuid "04a0d594-ab20-4a32-8e06-c4e8668e09ce"))
-		(instances
-			(project "snowflake"
-				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
-					(reference "R1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire (pts (xy 54.61 72.39) (xy 54.61 76.2)) (stroke (width 0) (type default)) (uuid "37a4e038-511b-49a1-941e-401bad45c28b"))
-	(symbol
-		(lib_id "Device:R")
-		(at 74.93 68.58 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "7e855db8-e97f-41a6-b884-e940c4c97175")
-		(property "Reference" "R2" (at 77.47 67.31 0) (effects (font (size 1.27 1.27)) (justify left)))
-		(property "Value" "220" (at 77.47 69.85 0) (effects (font (size 1.27 1.27)) (justify left)))
-		(property "Footprint" "tree:R_0603_1608Metric" (at 74.93 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Datasheet" "" (at 74.93 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Description" "Resistor" (at 74.93 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "LCSC" "C22962" (at 74.93 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "02b35c83-75d6-451e-842e-4ebe8e2937ab"))
-		(pin "2" (uuid "e294b8a1-41bd-4580-9e20-2f86969468f3"))
-		(instances
-			(project "snowflake"
-				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
-					(reference "R2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire (pts (xy 74.93 72.39) (xy 74.93 76.2)) (stroke (width 0) (type default)) (uuid "97df3e93-6cc1-40c8-9778-787a640fbab3"))
-	(symbol
-		(lib_id "Device:R")
-		(at 95.25 68.58 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "7ccb115d-7e62-4d8b-a7b3-691936379c0d")
-		(property "Reference" "R3" (at 97.79 67.31 0) (effects (font (size 1.27 1.27)) (justify left)))
-		(property "Value" "220" (at 97.79 69.85 0) (effects (font (size 1.27 1.27)) (justify left)))
-		(property "Footprint" "tree:R_0603_1608Metric" (at 95.25 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Datasheet" "" (at 95.25 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Description" "Resistor" (at 95.25 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "LCSC" "C22962" (at 95.25 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "0b172387-04dd-49d7-badc-0d1aee87d5a0"))
-		(pin "2" (uuid "fe09b5df-05e5-49c5-b296-e30d50430ab1"))
-		(instances
-			(project "snowflake"
-				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
-					(reference "R3")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire (pts (xy 95.25 72.39) (xy 95.25 76.2)) (stroke (width 0) (type default)) (uuid "4172ebb4-9be6-4463-a901-21dc471ecd49"))
-	(symbol
-		(lib_id "Device:R")
-		(at 115.57 68.58 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "f4e6b03b-93e2-41d2-860d-ad492fb9a554")
-		(property "Reference" "R4" (at 118.11 67.31 0) (effects (font (size 1.27 1.27)) (justify left)))
-		(property "Value" "220" (at 118.11 69.85 0) (effects (font (size 1.27 1.27)) (justify left)))
-		(property "Footprint" "tree:R_0603_1608Metric" (at 115.57 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Datasheet" "" (at 115.57 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Description" "Resistor" (at 115.57 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "LCSC" "C22962" (at 115.57 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "3c9ce7f8-1617-4532-a397-e35a92801f19"))
-		(pin "2" (uuid "9b22ca0a-d581-4c9d-8e08-df5a02bb9362"))
-		(instances
-			(project "snowflake"
-				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
-					(reference "R4")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire (pts (xy 115.57 72.39) (xy 115.57 76.2)) (stroke (width 0) (type default)) (uuid "805b06e4-aced-4fc7-a7e2-abdf3fe62738"))
-	(symbol
-		(lib_id "Device:R")
-		(at 135.89 68.58 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "3dc95505-57a5-4e2c-aeed-e534885314a1")
-		(property "Reference" "R5" (at 138.43 67.31 0) (effects (font (size 1.27 1.27)) (justify left)))
-		(property "Value" "220" (at 138.43 69.85 0) (effects (font (size 1.27 1.27)) (justify left)))
-		(property "Footprint" "tree:R_0603_1608Metric" (at 135.89 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Datasheet" "" (at 135.89 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Description" "Resistor" (at 135.89 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "LCSC" "C22962" (at 135.89 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "57860c17-903c-4bf0-b2d4-7600aef0f458"))
-		(pin "2" (uuid "7744b815-3859-4b96-b546-b532da31415b"))
-		(instances
-			(project "snowflake"
-				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
-					(reference "R5")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire (pts (xy 135.89 72.39) (xy 135.89 76.2)) (stroke (width 0) (type default)) (uuid "d51982b2-ad95-437d-bcff-869cbab46da1"))
-	(symbol
-		(lib_id "Device:R")
-		(at 156.21 68.58 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "2be14345-ef24-4086-aefb-dfec17f6e4b3")
-		(property "Reference" "R6" (at 158.75 67.31 0) (effects (font (size 1.27 1.27)) (justify left)))
-		(property "Value" "220" (at 158.75 69.85 0) (effects (font (size 1.27 1.27)) (justify left)))
-		(property "Footprint" "tree:R_0603_1608Metric" (at 156.21 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Datasheet" "" (at 156.21 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Description" "Resistor" (at 156.21 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "LCSC" "C22962" (at 156.21 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "5b8ecf61-b94d-4681-9bcf-4de16c7ef7dc"))
-		(pin "2" (uuid "e4d995ff-f84b-4a7b-9877-880c553f792f"))
-		(instances
-			(project "snowflake"
-				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
-					(reference "R6")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire (pts (xy 156.21 72.39) (xy 156.21 76.2)) (stroke (width 0) (type default)) (uuid "1d1d6b56-9f77-415b-b414-494bd07a010f"))
-	(symbol
 		(lib_id "Device:Battery_Cell")
 		(at 60.96 127.0 0)
 		(unit 1)
@@ -1853,31 +1253,7 @@
 			)
 		)
 	)
-	(wire (pts (xy 54.61 64.77) (xy 54.61 60.96)) (stroke (width 0) (type default)) (uuid "442f33a6-a083-47b0-ae41-3b3d37426eb4"))
-	(wire (pts (xy 46.99 76.2) (xy 44.45 76.2)) (stroke (width 0) (type default)) (uuid "5aec30a2-d9a4-46b3-ac20-a8c0f5f6a077"))
-	(label "GND" (at 44.45 76.2 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "f4f38cce-a131-4fd4-8075-15dd2dd5f8f0"))
-	(wire (pts (xy 74.93 64.77) (xy 74.93 60.96)) (stroke (width 0) (type default)) (uuid "d522e1f1-6e3a-4976-a7bd-5f244e9da074"))
-	(wire (pts (xy 67.31 76.2) (xy 64.77 76.2)) (stroke (width 0) (type default)) (uuid "44643dd4-18ac-4647-b64a-b3cc3cb56957"))
-	(label "GND" (at 64.77 76.2 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "d575ac69-6166-418d-836a-e76917767449"))
-	(wire (pts (xy 95.25 64.77) (xy 95.25 60.96)) (stroke (width 0) (type default)) (uuid "f8d4bc1f-4d24-4610-bb12-dd74931a972d"))
-	(wire (pts (xy 87.63 76.2) (xy 85.09 76.2)) (stroke (width 0) (type default)) (uuid "ee9f89df-db3e-4b18-b3de-8e588fc23bef"))
-	(label "GND" (at 85.09 76.2 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "0df44d69-777e-4a4b-b084-a7c4c2fe9b70"))
-	(wire (pts (xy 115.57 64.77) (xy 115.57 60.96)) (stroke (width 0) (type default)) (uuid "ee21573e-9bd9-4eb6-831d-e30e01767d1d"))
-	(wire (pts (xy 107.95 76.2) (xy 105.41 76.2)) (stroke (width 0) (type default)) (uuid "a663d568-fd32-4715-b3cf-5e52e81ae9c5"))
-	(label "GND" (at 105.41 76.2 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "9bbf19d4-6844-4f3a-8b9e-4fe2aebf95be"))
-	(wire (pts (xy 135.89 64.77) (xy 135.89 60.96)) (stroke (width 0) (type default)) (uuid "d58aa949-6801-42b1-835e-2baa11db4fa3"))
-	(wire (pts (xy 128.27 76.2) (xy 125.73 76.2)) (stroke (width 0) (type default)) (uuid "2c9766e0-80f9-4d71-87e1-8aa2ff0d87c5"))
-	(label "GND" (at 125.73 76.2 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "34df2809-2bc9-422f-901f-2d078164baa5"))
-	(wire (pts (xy 156.21 64.77) (xy 156.21 60.96)) (stroke (width 0) (type default)) (uuid "c01357f7-cc33-40d4-8ad3-b623f8adf263"))
-	(wire (pts (xy 148.59 76.2) (xy 146.05 76.2)) (stroke (width 0) (type default)) (uuid "da854e7b-dbf5-4434-a88e-f61bfd129723"))
-	(label "GND" (at 146.05 76.2 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "a1dd07c1-ceef-466c-8742-0fe001320f61"))
 	(wire (pts (xy 88.9 114.3) (xy 86.36 114.3)) (stroke (width 0) (type default)) (uuid "8e21ac0c-c902-47ca-afd2-f50f0834fe2c"))
-	(label "LED1" (at 54.61 60.96 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "251960f9-7e3e-437e-8ee0-35a4817900b5"))
-	(label "LED2" (at 74.93 60.96 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "85911310-700b-455e-aa2f-dbc1076b6cfc"))
-	(label "LED3" (at 95.25 60.96 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "3e71bbfa-acca-4a27-a5b1-d4e709d24828"))
-	(label "LED4" (at 115.57 60.96 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "84090c9c-7dca-4bc8-9444-8c872feaf320"))
-	(label "LED5" (at 135.89 60.96 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "51bdd52b-b488-4c40-809d-a8583e6eb1a7"))
-	(label "LED6" (at 156.21 60.96 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "bb147516-d558-497c-b2cf-eaee5e363f57"))
 	(label "LED2" (at 86.36 114.3 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "7238350e-23be-4ec9-9cd5-5d305605e209"))
 	(wire (pts (xy 88.9 116.84) (xy 86.36 116.84)) (stroke (width 0) (type default)) (uuid "60a2058f-7769-47b0-84e8-50a57c34182b"))
 	(label "LED3" (at 86.36 116.84 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "21d505aa-46e7-4056-a922-85da86411b54"))
@@ -2318,6 +1694,1878 @@
 	(wire (pts (xy 246.38 105.41) (xy 246.38 107.95)) (stroke (width 0) (type default)) (uuid "64ea13be-c693-42df-9b5d-d944ae1932f5"))
 	(label "GND" (at 246.38 107.95 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "10deddc7-1e2b-4353-bd44-f64d120c3d8c"))
 	(text "Microphone amplifier: gain 1 at DC (output rests at the mic's own DC level),\n148 from about 100 Hz. The op-amp's 1 MHz gain-bandwidth sets the 7 kHz top end." (exclude_from_sim no) (at 180.34 55.88 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "06e160cb-4f80-449b-a187-081f69a8e078"))
+	(symbol
+		(lib_id "tree:LED_ReversePolarity")
+		(at 50.8 30.48 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "780a9e77-9453-4ec2-8ee5-64a21af3f956")
+		(property "Reference" "D1"
+			(at 50.8 26.67 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "XL-3216UBC-FB"
+			(at 50.8 34.29 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "tree:LED_1206_ReverseMount_XL-3216_Slot2.1x3.2mm_Ring5mm"
+			(at 50.8 30.48 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 50.8 30.48 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode. Symbol pin 1 is the anode. On the XL-3216UBC-FB the anode is terminal 2, the unmarked end"
+			(at 50.8 30.48 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C3646941" (at 50.8 30.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Color" "Blue" (at 50.8 30.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1"
+			(uuid "3a49f677-bc36-4ccc-9ad1-c8dcb1b527d3")
+		)
+		(pin "2"
+			(uuid "822dac17-e1a3-4964-8bb0-4b9510a95fc2")
+		)
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "D1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 54.61 22.86 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "831dfdff-1f2d-46ba-8b25-12c07d1ea088")
+		(property "Reference" "R9" (at 57.15 21.59 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "220" (at 57.15 24.13 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "tree:R_0603_1608Metric" (at 54.61 22.86 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 54.61 22.86 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 54.61 22.86 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C22962" (at 54.61 22.86 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "b9528007-2190-423e-af8f-263ebed9bb32"))
+		(pin "2" (uuid "70588c5d-3353-47ca-ac57-b58162fb27bf"))
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "R9")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire (pts (xy 54.61 26.67) (xy 54.61 30.48)) (stroke (width 0) (type default)) (uuid "ecd53b36-09df-489d-ba7b-818121a0cebd"))
+	(wire (pts (xy 54.61 19.05) (xy 54.61 15.24)) (stroke (width 0) (type default)) (uuid "26c1515f-488d-48aa-8adf-db2a78732e5f"))
+	(wire (pts (xy 46.99 30.48) (xy 44.45 30.48)) (stroke (width 0) (type default)) (uuid "9f1ecc87-caab-4ef6-b348-2cd7cb437f74"))
+	(label "GND" (at 44.45 30.48 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "cfa74709-ce94-48d6-86cc-b6320165f0ea"))
+	(label "LED1" (at 54.61 15.24 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "a71f41d6-68f6-4196-922d-267ddffa7025"))
+	(symbol
+		(lib_id "tree:LED_ReversePolarity")
+		(at 50.8 50.8 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "31ff2754-3ffa-4254-9798-caee6afc8c62")
+		(property "Reference" "D2"
+			(at 50.8 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "XL-3216UBC-FB"
+			(at 50.8 54.61 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "tree:LED_1206_ReverseMount_XL-3216_Slot2.1x3.2mm_Ring5mm"
+			(at 50.8 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 50.8 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode. Symbol pin 1 is the anode. On the XL-3216UBC-FB the anode is terminal 2, the unmarked end"
+			(at 50.8 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C3646941" (at 50.8 50.8 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Color" "Blue" (at 50.8 50.8 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1"
+			(uuid "ff78f3a4-6122-4c72-8005-feb8548dc3b4")
+		)
+		(pin "2"
+			(uuid "df2b62ee-6615-4d68-961c-e42af93ef4e6")
+		)
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "D2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 54.61 43.18 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "b74109e2-a8fb-469a-b856-cb7226f2d41f")
+		(property "Reference" "R10" (at 57.15 41.91 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "220" (at 57.15 44.45 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "tree:R_0603_1608Metric" (at 54.61 43.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 54.61 43.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 54.61 43.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C22962" (at 54.61 43.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "28679d94-19d7-4247-a2f4-927709fe0fac"))
+		(pin "2" (uuid "216667b2-c2c6-4eb4-9f7a-8bd366c48b27"))
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "R10")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire (pts (xy 54.61 46.99) (xy 54.61 50.8)) (stroke (width 0) (type default)) (uuid "9370ad9f-703b-49d4-82d6-61032599c8d8"))
+	(wire (pts (xy 54.61 39.37) (xy 54.61 35.56)) (stroke (width 0) (type default)) (uuid "ab95ca13-6250-48ef-832d-ea8ea67b39ca"))
+	(wire (pts (xy 46.99 50.8) (xy 44.45 50.8)) (stroke (width 0) (type default)) (uuid "98993233-1723-493f-9952-edb8b6464ca1"))
+	(label "GND" (at 44.45 50.8 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "1a52fceb-f7ca-4010-8caf-657f0facca43"))
+	(label "LED1" (at 54.61 35.56 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "67c37ed9-6f66-4749-bd05-838ab19a4fba"))
+	(symbol
+		(lib_id "tree:LED_ReversePolarity")
+		(at 50.8 175.26 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9979f132-2b1a-45a8-a06b-6b4ea65c76c1")
+		(property "Reference" "D3"
+			(at 50.8 171.45 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "XL-3216UBC-FB"
+			(at 50.8 179.07 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "tree:LED_1206_ReverseMount_XL-3216_Slot2.1x3.2mm_Ring5mm"
+			(at 50.8 175.26 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 50.8 175.26 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode. Symbol pin 1 is the anode. On the XL-3216UBC-FB the anode is terminal 2, the unmarked end"
+			(at 50.8 175.26 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C3646941" (at 50.8 175.26 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Color" "Blue" (at 50.8 175.26 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1"
+			(uuid "4c45ab76-a1b8-45be-8394-937e4521e62c")
+		)
+		(pin "2"
+			(uuid "465d758c-d568-497f-96ed-849ea983dc29")
+		)
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "D3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 54.61 167.64 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e316f176-2feb-48ad-8ffe-7b70f6f9be98")
+		(property "Reference" "R11" (at 57.15 166.37 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "220" (at 57.15 168.91 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "tree:R_0603_1608Metric" (at 54.61 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 54.61 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 54.61 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C22962" (at 54.61 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "c6150f3f-eecc-40d0-ae07-7d47ec55e84d"))
+		(pin "2" (uuid "689da40a-e020-486c-a34a-597d52a6babd"))
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "R11")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire (pts (xy 54.61 171.45) (xy 54.61 175.26)) (stroke (width 0) (type default)) (uuid "e3c2acc1-639c-412c-b773-1bc8a35f1da2"))
+	(wire (pts (xy 54.61 163.83) (xy 54.61 160.02)) (stroke (width 0) (type default)) (uuid "d10fc331-4b2c-42b9-ae88-d7484cae0561"))
+	(wire (pts (xy 46.99 175.26) (xy 44.45 175.26)) (stroke (width 0) (type default)) (uuid "97205055-72d9-4ea2-b163-bddcf7b03407"))
+	(label "GND" (at 44.45 175.26 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "454601ce-9379-4c2f-8e12-9ff5243d5995"))
+	(label "LED1" (at 54.61 160.02 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "1ab2c532-e24a-41bf-bb08-95a4ab1e4ec2"))
+	(symbol
+		(lib_id "tree:LED_ReversePolarity")
+		(at 71.12 30.48 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9eac96cf-f368-407c-82a0-1bc7c17ccd69")
+		(property "Reference" "D4"
+			(at 71.12 26.67 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "XL-3216UBC-FB"
+			(at 71.12 34.29 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "tree:LED_1206_ReverseMount_XL-3216_Slot2.1x3.2mm_Ring5mm"
+			(at 71.12 30.48 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 71.12 30.48 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode. Symbol pin 1 is the anode. On the XL-3216UBC-FB the anode is terminal 2, the unmarked end"
+			(at 71.12 30.48 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C3646941" (at 71.12 30.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Color" "Blue" (at 71.12 30.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1"
+			(uuid "28be179b-23ff-45eb-81cc-21f32bec19ab")
+		)
+		(pin "2"
+			(uuid "4d0a4583-e73c-416c-91b9-549f275cd7ec")
+		)
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "D4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 74.93 22.86 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "989b2de3-33ac-418f-9c36-4649d5d59b7a")
+		(property "Reference" "R12" (at 77.47 21.59 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "220" (at 77.47 24.13 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "tree:R_0603_1608Metric" (at 74.93 22.86 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 74.93 22.86 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 74.93 22.86 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C22962" (at 74.93 22.86 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "2d0ffe2e-642e-4fd1-9e2e-2ff257346ed8"))
+		(pin "2" (uuid "d1fb5b4c-ec63-40df-910a-943410603bfb"))
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "R12")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire (pts (xy 74.93 26.67) (xy 74.93 30.48)) (stroke (width 0) (type default)) (uuid "b1e0053f-289d-44c0-9255-937085289cbb"))
+	(wire (pts (xy 74.93 19.05) (xy 74.93 15.24)) (stroke (width 0) (type default)) (uuid "f67620fa-372c-4329-95c3-881e98cf852b"))
+	(wire (pts (xy 67.31 30.48) (xy 64.77 30.48)) (stroke (width 0) (type default)) (uuid "373ecb74-6282-4eb6-b9dd-d3c88c93cfc4"))
+	(label "GND" (at 64.77 30.48 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "1db0ed0f-6fa6-43c3-ae9b-e3467a0c2fed"))
+	(label "LED2" (at 74.93 15.24 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "55b58a65-749d-4704-964d-36a1f0061945"))
+	(symbol
+		(lib_id "tree:LED_ReversePolarity")
+		(at 71.12 50.8 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "daf7678f-d4ee-4ff8-8980-f49ac623088f")
+		(property "Reference" "D5"
+			(at 71.12 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "XL-3216UBC-FB"
+			(at 71.12 54.61 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "tree:LED_1206_ReverseMount_XL-3216_Slot2.1x3.2mm_Ring5mm"
+			(at 71.12 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 71.12 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode. Symbol pin 1 is the anode. On the XL-3216UBC-FB the anode is terminal 2, the unmarked end"
+			(at 71.12 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C3646941" (at 71.12 50.8 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Color" "Blue" (at 71.12 50.8 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1"
+			(uuid "c2d47f52-051b-4cc5-b42e-dfe43bfa2023")
+		)
+		(pin "2"
+			(uuid "225365d5-62ed-4c35-aefe-684f9e1dc544")
+		)
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "D5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 74.93 43.18 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "1f6be67e-364e-4878-a4db-76c129c572a5")
+		(property "Reference" "R13" (at 77.47 41.91 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "220" (at 77.47 44.45 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "tree:R_0603_1608Metric" (at 74.93 43.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 74.93 43.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 74.93 43.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C22962" (at 74.93 43.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "9af7a776-3d70-464e-9da7-39625948e23f"))
+		(pin "2" (uuid "bfd47b46-4898-4a9c-ae3e-185bc3a393b5"))
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "R13")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire (pts (xy 74.93 46.99) (xy 74.93 50.8)) (stroke (width 0) (type default)) (uuid "24202e4d-ca2d-4c06-b6f2-94155eeac04b"))
+	(wire (pts (xy 74.93 39.37) (xy 74.93 35.56)) (stroke (width 0) (type default)) (uuid "859d080b-86bf-4c74-bc65-dc5a75f07c2c"))
+	(wire (pts (xy 67.31 50.8) (xy 64.77 50.8)) (stroke (width 0) (type default)) (uuid "779ba315-f6d7-4b47-b16e-552ef0b6f73e"))
+	(label "GND" (at 64.77 50.8 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "0699d807-ab1b-46c2-b98b-e784fc115c57"))
+	(label "LED2" (at 74.93 35.56 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "cfa7cc53-8f8b-46ed-8fbb-7f58ad8e4f1a"))
+	(symbol
+		(lib_id "tree:LED_ReversePolarity")
+		(at 71.12 175.26 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "b86829d3-cdb0-4ff6-b21a-a9cb1529276b")
+		(property "Reference" "D6"
+			(at 71.12 171.45 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "XL-3216UBC-FB"
+			(at 71.12 179.07 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "tree:LED_1206_ReverseMount_XL-3216_Slot2.1x3.2mm_Ring5mm"
+			(at 71.12 175.26 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 71.12 175.26 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode. Symbol pin 1 is the anode. On the XL-3216UBC-FB the anode is terminal 2, the unmarked end"
+			(at 71.12 175.26 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C3646941" (at 71.12 175.26 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Color" "Blue" (at 71.12 175.26 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1"
+			(uuid "7fa22e38-c8ac-41a7-a4d2-11a471f2127b")
+		)
+		(pin "2"
+			(uuid "1e30ddcc-9a05-4a88-95f6-805217142acf")
+		)
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "D6")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 74.93 167.64 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "78394dda-5016-4d68-821e-9c33c6d3b50d")
+		(property "Reference" "R14" (at 77.47 166.37 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "220" (at 77.47 168.91 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "tree:R_0603_1608Metric" (at 74.93 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 74.93 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 74.93 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C22962" (at 74.93 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "b4507983-051a-4deb-ad9b-6a97a3dd7aa7"))
+		(pin "2" (uuid "85a1a8a7-8599-42fa-b847-a21c2763af75"))
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "R14")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire (pts (xy 74.93 171.45) (xy 74.93 175.26)) (stroke (width 0) (type default)) (uuid "9e19cefc-9c73-42c9-a245-96d2cd470a49"))
+	(wire (pts (xy 74.93 163.83) (xy 74.93 160.02)) (stroke (width 0) (type default)) (uuid "9953f26f-5ac2-42f7-935c-168df7265c7e"))
+	(wire (pts (xy 67.31 175.26) (xy 64.77 175.26)) (stroke (width 0) (type default)) (uuid "dc63a8e7-c4c1-4377-9242-22de36893ec2"))
+	(label "GND" (at 64.77 175.26 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "d7ee15ea-b3b4-4a4b-857d-879eefba4aef"))
+	(label "LED2" (at 74.93 160.02 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "64789906-23ca-42f6-8898-0668f50569af"))
+	(symbol
+		(lib_id "tree:LED_ReversePolarity")
+		(at 91.44 30.48 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "88e9e97c-f0d0-4a73-ac84-185dd32188db")
+		(property "Reference" "D7"
+			(at 91.44 26.67 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "XL-3216UBC-FB"
+			(at 91.44 34.29 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "tree:LED_1206_ReverseMount_XL-3216_Slot2.1x3.2mm_Ring5mm"
+			(at 91.44 30.48 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 91.44 30.48 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode. Symbol pin 1 is the anode. On the XL-3216UBC-FB the anode is terminal 2, the unmarked end"
+			(at 91.44 30.48 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C3646941" (at 91.44 30.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Color" "Blue" (at 91.44 30.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1"
+			(uuid "e6ebf24a-7574-4bf4-afca-16b58ea4da86")
+		)
+		(pin "2"
+			(uuid "625c297e-df24-43a7-ba8c-3e228340bb00")
+		)
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "D7")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 95.25 22.86 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "6a238bca-735f-4913-8d92-bda000b6c611")
+		(property "Reference" "R15" (at 97.79 21.59 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "220" (at 97.79 24.13 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "tree:R_0603_1608Metric" (at 95.25 22.86 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 95.25 22.86 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 95.25 22.86 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C22962" (at 95.25 22.86 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "b2569527-c281-4ff4-ad46-fac7d6420d44"))
+		(pin "2" (uuid "39098ad7-ed03-4722-af67-83518dfc3a19"))
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "R15")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire (pts (xy 95.25 26.67) (xy 95.25 30.48)) (stroke (width 0) (type default)) (uuid "afb04daf-1e85-4547-937c-0e87b2b137c2"))
+	(wire (pts (xy 95.25 19.05) (xy 95.25 15.24)) (stroke (width 0) (type default)) (uuid "1c762d0f-88e1-4dbb-b4e3-b222ca87886d"))
+	(wire (pts (xy 87.63 30.48) (xy 85.09 30.48)) (stroke (width 0) (type default)) (uuid "82336ce3-cdda-45bb-9afa-3d197676843e"))
+	(label "GND" (at 85.09 30.48 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "c6943d00-46da-46b1-a7d7-14f90b494ce0"))
+	(label "LED3" (at 95.25 15.24 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "1e376ad8-a5d3-4c1d-9711-e2706b0b1ca4"))
+	(symbol
+		(lib_id "tree:LED_ReversePolarity")
+		(at 91.44 50.8 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "d116a5b5-f474-44f5-babc-21a9d31d90ed")
+		(property "Reference" "D8"
+			(at 91.44 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "XL-3216UBC-FB"
+			(at 91.44 54.61 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "tree:LED_1206_ReverseMount_XL-3216_Slot2.1x3.2mm_Ring5mm"
+			(at 91.44 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 91.44 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode. Symbol pin 1 is the anode. On the XL-3216UBC-FB the anode is terminal 2, the unmarked end"
+			(at 91.44 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C3646941" (at 91.44 50.8 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Color" "Blue" (at 91.44 50.8 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1"
+			(uuid "f138b147-db8d-4e79-974c-293e0eedf248")
+		)
+		(pin "2"
+			(uuid "9819b25a-6d7d-4925-8933-797b504572d3")
+		)
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "D8")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 95.25 43.18 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e794129a-6a73-4bc9-9afd-32ba9d08f251")
+		(property "Reference" "R16" (at 97.79 41.91 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "220" (at 97.79 44.45 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "tree:R_0603_1608Metric" (at 95.25 43.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 95.25 43.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 95.25 43.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C22962" (at 95.25 43.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "6a571893-72f7-4957-981d-26d017fc3177"))
+		(pin "2" (uuid "bde6a637-1f5e-4ae8-a99e-858876df397b"))
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "R16")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire (pts (xy 95.25 46.99) (xy 95.25 50.8)) (stroke (width 0) (type default)) (uuid "9d74fe18-773e-4f3b-8819-c0a82dafcab4"))
+	(wire (pts (xy 95.25 39.37) (xy 95.25 35.56)) (stroke (width 0) (type default)) (uuid "c582d21c-63fe-4eb0-8e7a-579a83b08fbf"))
+	(wire (pts (xy 87.63 50.8) (xy 85.09 50.8)) (stroke (width 0) (type default)) (uuid "704c652d-a953-4e99-b280-45707af0e79c"))
+	(label "GND" (at 85.09 50.8 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "9e0753a8-c14c-4825-8b59-2264897095dd"))
+	(label "LED3" (at 95.25 35.56 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "faf0e1b1-734d-424b-a603-dbed253ce0a3"))
+	(symbol
+		(lib_id "tree:LED_ReversePolarity")
+		(at 91.44 175.26 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e9877828-7d14-40a4-9515-edb30493d2bd")
+		(property "Reference" "D9"
+			(at 91.44 171.45 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "XL-3216UBC-FB"
+			(at 91.44 179.07 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "tree:LED_1206_ReverseMount_XL-3216_Slot2.1x3.2mm_Ring5mm"
+			(at 91.44 175.26 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 91.44 175.26 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode. Symbol pin 1 is the anode. On the XL-3216UBC-FB the anode is terminal 2, the unmarked end"
+			(at 91.44 175.26 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C3646941" (at 91.44 175.26 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Color" "Blue" (at 91.44 175.26 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1"
+			(uuid "a441aa63-61cd-4468-978b-38470c0a9bcb")
+		)
+		(pin "2"
+			(uuid "da0bb917-af3a-4ebc-b9c3-168896132ab9")
+		)
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "D9")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 95.25 167.64 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "873faae7-9573-4f85-81b2-d31c7d91bdef")
+		(property "Reference" "R17" (at 97.79 166.37 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "220" (at 97.79 168.91 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "tree:R_0603_1608Metric" (at 95.25 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 95.25 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 95.25 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C22962" (at 95.25 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "596a4d70-bf8e-473b-a1b3-8769f22c78f3"))
+		(pin "2" (uuid "b6d1d554-9df7-4e9e-9cb2-bb8455f9b05a"))
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "R17")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire (pts (xy 95.25 171.45) (xy 95.25 175.26)) (stroke (width 0) (type default)) (uuid "6a41c07b-531a-4710-9822-7b43a539a5c6"))
+	(wire (pts (xy 95.25 163.83) (xy 95.25 160.02)) (stroke (width 0) (type default)) (uuid "a111b387-96b6-45bc-a11e-a0a78e2fc298"))
+	(wire (pts (xy 87.63 175.26) (xy 85.09 175.26)) (stroke (width 0) (type default)) (uuid "0290f9ba-ad0e-4dc6-8d80-50879f7fde24"))
+	(label "GND" (at 85.09 175.26 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "57ac1370-f53b-44f6-a13a-c5236e385cf9"))
+	(label "LED3" (at 95.25 160.02 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "4ffb0611-511f-46bc-872b-8fb3a8010b89"))
+	(symbol
+		(lib_id "tree:LED_ReversePolarity")
+		(at 111.76 30.48 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e45df590-bfc9-4253-a99b-a7a875259de2")
+		(property "Reference" "D10"
+			(at 111.76 26.67 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "XL-3216UBC-FB"
+			(at 111.76 34.29 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "tree:LED_1206_ReverseMount_XL-3216_Slot2.1x3.2mm_Ring5mm"
+			(at 111.76 30.48 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 111.76 30.48 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode. Symbol pin 1 is the anode. On the XL-3216UBC-FB the anode is terminal 2, the unmarked end"
+			(at 111.76 30.48 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C3646941" (at 111.76 30.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Color" "Blue" (at 111.76 30.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1"
+			(uuid "1cfde789-4d46-41a7-a3cb-a2d8a7abcb3a")
+		)
+		(pin "2"
+			(uuid "8d49200c-bac0-402a-9c35-a3142ad0a471")
+		)
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "D10")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 115.57 22.86 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "0bb5fae6-1ab5-484f-8d05-a6bd38b32d2e")
+		(property "Reference" "R18" (at 118.11 21.59 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "220" (at 118.11 24.13 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "tree:R_0603_1608Metric" (at 115.57 22.86 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 115.57 22.86 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 115.57 22.86 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C22962" (at 115.57 22.86 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "a8e6aa9d-aed0-4b51-9bcd-40c4793786c4"))
+		(pin "2" (uuid "80e7d00d-f92f-41a3-9dd2-2fae7e12e25e"))
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "R18")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire (pts (xy 115.57 26.67) (xy 115.57 30.48)) (stroke (width 0) (type default)) (uuid "a888ff93-d234-498d-9cab-d30490c753b4"))
+	(wire (pts (xy 115.57 19.05) (xy 115.57 15.24)) (stroke (width 0) (type default)) (uuid "a05c948a-a05d-4a36-a13f-22177f547735"))
+	(wire (pts (xy 107.95 30.48) (xy 105.41 30.48)) (stroke (width 0) (type default)) (uuid "e4a4ae77-854c-4b59-be87-9f9e2b3a1f7f"))
+	(label "GND" (at 105.41 30.48 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "db6dffac-a097-453a-8374-b5337a2d6ec3"))
+	(label "LED4" (at 115.57 15.24 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "b447f1d4-8d15-4970-9f78-e27f07d915af"))
+	(symbol
+		(lib_id "tree:LED_ReversePolarity")
+		(at 111.76 50.8 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f4417c2e-0d5d-4fbd-9c35-74341973929b")
+		(property "Reference" "D11"
+			(at 111.76 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "XL-3216UBC-FB"
+			(at 111.76 54.61 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "tree:LED_1206_ReverseMount_XL-3216_Slot2.1x3.2mm_Ring5mm"
+			(at 111.76 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 111.76 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode. Symbol pin 1 is the anode. On the XL-3216UBC-FB the anode is terminal 2, the unmarked end"
+			(at 111.76 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C3646941" (at 111.76 50.8 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Color" "Blue" (at 111.76 50.8 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1"
+			(uuid "38439b31-1651-42fb-81b3-05300130af19")
+		)
+		(pin "2"
+			(uuid "666d2ad4-60a7-4303-aad9-55b1a183a1ec")
+		)
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "D11")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 115.57 43.18 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "1e755b5d-e09d-4396-b28c-fbd40556f4f9")
+		(property "Reference" "R19" (at 118.11 41.91 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "220" (at 118.11 44.45 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "tree:R_0603_1608Metric" (at 115.57 43.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 115.57 43.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 115.57 43.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C22962" (at 115.57 43.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "d92f2ffb-507d-42c9-81a0-635cae571f03"))
+		(pin "2" (uuid "f64eac89-c656-4ed6-98d0-711eccd19a77"))
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "R19")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire (pts (xy 115.57 46.99) (xy 115.57 50.8)) (stroke (width 0) (type default)) (uuid "774b1b33-d725-45e0-9f74-25470d5f12b6"))
+	(wire (pts (xy 115.57 39.37) (xy 115.57 35.56)) (stroke (width 0) (type default)) (uuid "3aa2982f-797a-4359-8354-0d1f6aafdfcc"))
+	(wire (pts (xy 107.95 50.8) (xy 105.41 50.8)) (stroke (width 0) (type default)) (uuid "3707b435-a984-4ca3-830d-91ee875a2495"))
+	(label "GND" (at 105.41 50.8 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "f355aae9-5ead-4f66-8fa4-bbce5aebb4df"))
+	(label "LED4" (at 115.57 35.56 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "aca58599-6f11-4bfb-9dc4-db5deeef1b36"))
+	(symbol
+		(lib_id "tree:LED_ReversePolarity")
+		(at 111.76 175.26 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "17edfcf9-8691-4b2d-bc32-27b4ab2fa677")
+		(property "Reference" "D12"
+			(at 111.76 171.45 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "XL-3216UBC-FB"
+			(at 111.76 179.07 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "tree:LED_1206_ReverseMount_XL-3216_Slot2.1x3.2mm_Ring5mm"
+			(at 111.76 175.26 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 111.76 175.26 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode. Symbol pin 1 is the anode. On the XL-3216UBC-FB the anode is terminal 2, the unmarked end"
+			(at 111.76 175.26 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C3646941" (at 111.76 175.26 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Color" "Blue" (at 111.76 175.26 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1"
+			(uuid "d2a47d92-6f7c-435a-92e7-dda2b5a3fdc6")
+		)
+		(pin "2"
+			(uuid "4ea03874-13a1-4ecc-b8c6-ee0a784a63d2")
+		)
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "D12")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 115.57 167.64 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9c74663d-72f2-4f9c-a983-5ef5e55c4b95")
+		(property "Reference" "R20" (at 118.11 166.37 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "220" (at 118.11 168.91 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "tree:R_0603_1608Metric" (at 115.57 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 115.57 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 115.57 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C22962" (at 115.57 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "dc61c157-b5dd-4a34-8592-fe218d8c0685"))
+		(pin "2" (uuid "0881aeee-dc06-41f6-a3d3-a4e4c6e58fd3"))
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "R20")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire (pts (xy 115.57 171.45) (xy 115.57 175.26)) (stroke (width 0) (type default)) (uuid "1d175b61-4b0a-4bd9-8c78-c23b606f4353"))
+	(wire (pts (xy 115.57 163.83) (xy 115.57 160.02)) (stroke (width 0) (type default)) (uuid "edcff92e-9944-48a1-b4e9-4ddd3dd1fa8e"))
+	(wire (pts (xy 107.95 175.26) (xy 105.41 175.26)) (stroke (width 0) (type default)) (uuid "24116a38-801e-4d95-a08d-d64afdee613f"))
+	(label "GND" (at 105.41 175.26 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "5828a5f7-2d89-488f-ac0f-3703a233cb12"))
+	(label "LED4" (at 115.57 160.02 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "999ccec3-9858-4706-9207-f4491cbc71bd"))
+	(symbol
+		(lib_id "tree:LED_ReversePolarity")
+		(at 132.08 30.48 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "8d96f7b7-7afd-4084-b97c-197902092370")
+		(property "Reference" "D13"
+			(at 132.08 26.67 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "XL-3216UBC-FB"
+			(at 132.08 34.29 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "tree:LED_1206_ReverseMount_XL-3216_Slot2.1x3.2mm_Ring5mm"
+			(at 132.08 30.48 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 132.08 30.48 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode. Symbol pin 1 is the anode. On the XL-3216UBC-FB the anode is terminal 2, the unmarked end"
+			(at 132.08 30.48 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C3646941" (at 132.08 30.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Color" "Blue" (at 132.08 30.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1"
+			(uuid "d04710cf-f21b-48c6-ac77-6e593831e365")
+		)
+		(pin "2"
+			(uuid "8d56fa2e-cbe9-4f80-8e04-bbe8e165716e")
+		)
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "D13")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 135.89 22.86 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9109f549-b758-4556-90ae-067ed17ffd90")
+		(property "Reference" "R21" (at 138.43 21.59 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "220" (at 138.43 24.13 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "tree:R_0603_1608Metric" (at 135.89 22.86 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 135.89 22.86 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 135.89 22.86 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C22962" (at 135.89 22.86 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "801b8a6d-d9dc-42aa-9e7f-50294ba4473f"))
+		(pin "2" (uuid "1c77e820-4e01-4814-8fa0-f7e73e307145"))
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "R21")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire (pts (xy 135.89 26.67) (xy 135.89 30.48)) (stroke (width 0) (type default)) (uuid "51f3c49e-1e15-4ee7-9e4d-52cd2047c10b"))
+	(wire (pts (xy 135.89 19.05) (xy 135.89 15.24)) (stroke (width 0) (type default)) (uuid "26c3af3a-2a71-4b3e-a643-b42c8d488a1c"))
+	(wire (pts (xy 128.27 30.48) (xy 125.73 30.48)) (stroke (width 0) (type default)) (uuid "e79b749a-49eb-4699-843a-d6043ab0a41c"))
+	(label "GND" (at 125.73 30.48 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "d721618e-af34-4415-8750-19c80e6484b3"))
+	(label "LED5" (at 135.89 15.24 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "51b5bd9a-3087-4d5a-aae6-c99ccff12e73"))
+	(symbol
+		(lib_id "tree:LED_ReversePolarity")
+		(at 132.08 50.8 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "5d37ebec-80ff-4924-9b22-61887f854672")
+		(property "Reference" "D14"
+			(at 132.08 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "XL-3216UBC-FB"
+			(at 132.08 54.61 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "tree:LED_1206_ReverseMount_XL-3216_Slot2.1x3.2mm_Ring5mm"
+			(at 132.08 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 132.08 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode. Symbol pin 1 is the anode. On the XL-3216UBC-FB the anode is terminal 2, the unmarked end"
+			(at 132.08 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C3646941" (at 132.08 50.8 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Color" "Blue" (at 132.08 50.8 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1"
+			(uuid "494f3055-4bcb-4e43-8a9f-63e4682e97d4")
+		)
+		(pin "2"
+			(uuid "9e7c909f-70be-4f1d-830b-e3cc7fd9548a")
+		)
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "D14")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 135.89 43.18 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "0afe8527-e40d-45d3-8650-090d7187acfe")
+		(property "Reference" "R22" (at 138.43 41.91 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "220" (at 138.43 44.45 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "tree:R_0603_1608Metric" (at 135.89 43.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 135.89 43.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 135.89 43.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C22962" (at 135.89 43.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "f4c18fdf-4ed5-4b94-bca7-a717b6cce882"))
+		(pin "2" (uuid "e48cb3bb-af7b-4e41-aa31-ca6fa399d24a"))
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "R22")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire (pts (xy 135.89 46.99) (xy 135.89 50.8)) (stroke (width 0) (type default)) (uuid "1beeaff5-2c34-4e7b-8e00-69e17f851cd1"))
+	(wire (pts (xy 135.89 39.37) (xy 135.89 35.56)) (stroke (width 0) (type default)) (uuid "89b992da-6619-4ffc-a117-378bd91eaa57"))
+	(wire (pts (xy 128.27 50.8) (xy 125.73 50.8)) (stroke (width 0) (type default)) (uuid "526818a6-5dbb-4075-a7e3-82a49cf57b86"))
+	(label "GND" (at 125.73 50.8 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "808694a5-d441-4859-b7e6-9f22c8a3c180"))
+	(label "LED5" (at 135.89 35.56 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "63d74a71-294a-4ad5-a448-bb1da81c27fb"))
+	(symbol
+		(lib_id "tree:LED_ReversePolarity")
+		(at 132.08 175.26 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "7952dd29-f816-4e73-b4b4-aa9a806d1eb8")
+		(property "Reference" "D15"
+			(at 132.08 171.45 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "XL-3216UBC-FB"
+			(at 132.08 179.07 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "tree:LED_1206_ReverseMount_XL-3216_Slot2.1x3.2mm_Ring5mm"
+			(at 132.08 175.26 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 132.08 175.26 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode. Symbol pin 1 is the anode. On the XL-3216UBC-FB the anode is terminal 2, the unmarked end"
+			(at 132.08 175.26 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C3646941" (at 132.08 175.26 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Color" "Blue" (at 132.08 175.26 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1"
+			(uuid "dfc43e58-5d7a-4d25-a50b-ebb0c26bc0c4")
+		)
+		(pin "2"
+			(uuid "c70782a5-507d-41ec-8c19-25730156a587")
+		)
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "D15")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 135.89 167.64 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "3a7eaa7c-30ea-40e3-a585-dec192db6cdf")
+		(property "Reference" "R23" (at 138.43 166.37 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "220" (at 138.43 168.91 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "tree:R_0603_1608Metric" (at 135.89 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 135.89 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 135.89 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C22962" (at 135.89 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "523c8397-0dbc-47b3-bcd8-016caffea5ca"))
+		(pin "2" (uuid "3c0fe0e2-7298-4b43-85ef-b80d208f1da6"))
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "R23")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire (pts (xy 135.89 171.45) (xy 135.89 175.26)) (stroke (width 0) (type default)) (uuid "73981d59-0fdf-4c56-bdb3-bae12840fd4e"))
+	(wire (pts (xy 135.89 163.83) (xy 135.89 160.02)) (stroke (width 0) (type default)) (uuid "52010a5b-b2ed-44e8-a5eb-4930129a097e"))
+	(wire (pts (xy 128.27 175.26) (xy 125.73 175.26)) (stroke (width 0) (type default)) (uuid "e5e3d9a8-099d-4e82-859e-321c5dd4b162"))
+	(label "GND" (at 125.73 175.26 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "ade4bdb3-60e5-407b-a461-1878750f4c0f"))
+	(label "LED5" (at 135.89 160.02 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "694a792b-1c4d-4652-be3c-764b82916844"))
+	(symbol
+		(lib_id "tree:LED_ReversePolarity")
+		(at 152.4 30.48 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "04d3e6ec-bf8c-4e9b-8ffb-e9ba156e1b16")
+		(property "Reference" "D16"
+			(at 152.4 26.67 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "XL-3216UBC-FB"
+			(at 152.4 34.29 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "tree:LED_1206_ReverseMount_XL-3216_Slot2.1x3.2mm_Ring5mm"
+			(at 152.4 30.48 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 152.4 30.48 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode. Symbol pin 1 is the anode. On the XL-3216UBC-FB the anode is terminal 2, the unmarked end"
+			(at 152.4 30.48 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C3646941" (at 152.4 30.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Color" "Blue" (at 152.4 30.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1"
+			(uuid "79ee40d3-e71a-467c-8ba2-9f8996c53103")
+		)
+		(pin "2"
+			(uuid "e541ac63-f1e7-45b8-a44e-1067474f5448")
+		)
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "D16")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 156.21 22.86 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e3a3ca42-7c10-4d08-9925-fef0fc8b593e")
+		(property "Reference" "R24" (at 158.75 21.59 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "220" (at 158.75 24.13 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "tree:R_0603_1608Metric" (at 156.21 22.86 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 156.21 22.86 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 156.21 22.86 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C22962" (at 156.21 22.86 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "5545d503-b311-4ca3-8ffd-5d1dfefe196a"))
+		(pin "2" (uuid "f0b9cca2-794d-4099-b4ff-8d0f7e6a11a2"))
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "R24")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire (pts (xy 156.21 26.67) (xy 156.21 30.48)) (stroke (width 0) (type default)) (uuid "6a22def5-5a22-4915-b3df-a5bcf1b9d290"))
+	(wire (pts (xy 156.21 19.05) (xy 156.21 15.24)) (stroke (width 0) (type default)) (uuid "befe091b-e592-4ccd-b33b-71f5ce56834d"))
+	(wire (pts (xy 148.59 30.48) (xy 146.05 30.48)) (stroke (width 0) (type default)) (uuid "83cdfb5a-1b4b-40e0-b459-8e915e8e9c55"))
+	(label "GND" (at 146.05 30.48 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "82daeeb8-14ef-47c6-8e16-684873dbb617"))
+	(label "LED6" (at 156.21 15.24 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "2b598f37-30a8-4f0a-a77f-f31c1ccdf27c"))
+	(symbol
+		(lib_id "tree:LED_ReversePolarity")
+		(at 152.4 50.8 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "64d36b4c-e96c-405c-aeb6-0142483fa48b")
+		(property "Reference" "D17"
+			(at 152.4 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "XL-3216UBC-FB"
+			(at 152.4 54.61 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "tree:LED_1206_ReverseMount_XL-3216_Slot2.1x3.2mm_Ring5mm"
+			(at 152.4 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 152.4 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode. Symbol pin 1 is the anode. On the XL-3216UBC-FB the anode is terminal 2, the unmarked end"
+			(at 152.4 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C3646941" (at 152.4 50.8 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Color" "Blue" (at 152.4 50.8 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1"
+			(uuid "0bf7f1d1-c5bb-4c6b-bd14-b03db7e4adf5")
+		)
+		(pin "2"
+			(uuid "2722e911-c3c4-4d27-86c8-bf9f8cd9c52b")
+		)
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "D17")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 156.21 43.18 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "da004e0d-740c-4ff9-b1cc-9e70ce87b6ce")
+		(property "Reference" "R25" (at 158.75 41.91 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "220" (at 158.75 44.45 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "tree:R_0603_1608Metric" (at 156.21 43.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 156.21 43.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 156.21 43.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C22962" (at 156.21 43.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "f9f67781-4132-4178-be91-2d53cfc186cc"))
+		(pin "2" (uuid "dd2c8274-d519-497d-b852-bf8da53b3432"))
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "R25")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire (pts (xy 156.21 46.99) (xy 156.21 50.8)) (stroke (width 0) (type default)) (uuid "025e325a-704f-478d-b211-f3b2cbc1a7fb"))
+	(wire (pts (xy 156.21 39.37) (xy 156.21 35.56)) (stroke (width 0) (type default)) (uuid "f0bafed5-6094-46fd-a7e6-9724e4a94fdd"))
+	(wire (pts (xy 148.59 50.8) (xy 146.05 50.8)) (stroke (width 0) (type default)) (uuid "4f9e736a-aaba-4951-a50d-e7898fddb6b7"))
+	(label "GND" (at 146.05 50.8 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "870a20d4-45cf-4f59-b55d-816361572de2"))
+	(label "LED6" (at 156.21 35.56 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "2ec12bbb-0534-44bd-a606-c0f8cfc393a7"))
+	(symbol
+		(lib_id "tree:LED_ReversePolarity")
+		(at 152.4 175.26 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "71c4f158-51c2-4710-affb-a358cc964efc")
+		(property "Reference" "D18"
+			(at 152.4 171.45 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "XL-3216UBC-FB"
+			(at 152.4 179.07 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "tree:LED_1206_ReverseMount_XL-3216_Slot2.1x3.2mm_Ring5mm"
+			(at 152.4 175.26 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 152.4 175.26 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode. Symbol pin 1 is the anode. On the XL-3216UBC-FB the anode is terminal 2, the unmarked end"
+			(at 152.4 175.26 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C3646941" (at 152.4 175.26 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Color" "Blue" (at 152.4 175.26 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1"
+			(uuid "3a578538-9d1c-4abf-9d60-253815da5b30")
+		)
+		(pin "2"
+			(uuid "0bdaa0c6-aea0-4be3-aed5-801a1895a247")
+		)
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "D18")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 156.21 167.64 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "cbc01e52-91ad-4c4f-8ad2-54d629825d70")
+		(property "Reference" "R26" (at 158.75 166.37 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "220" (at 158.75 168.91 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "tree:R_0603_1608Metric" (at 156.21 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 156.21 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 156.21 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C22962" (at 156.21 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "3bca0550-b48e-4d42-acd6-e1c4daeeaca1"))
+		(pin "2" (uuid "2b4b7fbd-8ad7-4077-99ee-242c96bab43d"))
+		(instances
+			(project "snowflake"
+				(path "/3f31b7c8-6f84-4f1c-9a5b-3903f892dde9"
+					(reference "R26")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire (pts (xy 156.21 171.45) (xy 156.21 175.26)) (stroke (width 0) (type default)) (uuid "a582fd0a-5e36-4f4c-bc70-04143ef9f1c3"))
+	(wire (pts (xy 156.21 163.83) (xy 156.21 160.02)) (stroke (width 0) (type default)) (uuid "a7bfb02a-fff2-402c-8463-a80a16f86c50"))
+	(wire (pts (xy 148.59 175.26) (xy 146.05 175.26)) (stroke (width 0) (type default)) (uuid "19861b5d-f633-4ff7-9954-fc189771bd01"))
+	(label "GND" (at 146.05 175.26 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "10071cd7-71bd-4c55-a2e1-5fd6e8070b44"))
+	(label "LED6" (at 156.21 160.02 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "47cdc92e-2f27-4597-893d-debdfec41442"))
 	(sheet_instances
 		(path "/"
 			(page "1")

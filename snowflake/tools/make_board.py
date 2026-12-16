@@ -13,9 +13,9 @@ in KiCad since. Check the result with tools/check.sh.
 
 Layout, seen from the front, centre of the board at (CX, CY):
 
-  - six arms at 60 degree steps, one straight up. Each carries, on its axis,
-    a series resistor, a reverse-mount LED where the side prongs branch off,
-    and a ground via just past the LED;
+  - six arms at 60 degree steps, one straight up, each with a prong either
+    side. Each arm carries three reverse-mount LEDs, one in each prong and
+    one in its tip, on one MCU pin through a resistor each;
   - the coin cell clip sits on the back in the middle, tabs left and right;
   - the MCU sits below the cell and the pogo pads J1 in the bottom arm;
   - the microphone and its amplifier sit on the back in the lower-left lobe
@@ -23,11 +23,12 @@ Layout, seen from the front, centre of the board at (CX, CY):
     board; the power switch sits in the lower-right lobe, lever outwards.
     The two upper lobes stay empty: the cell slides in over them;
   - nothing is fitted on the front;
-  - the two tooling holes are in the tips of the top and bottom arms. The top
-    one doubles as the hole for the hanging thread.
+  - the two tooling holes are on the top and bottom arms, just inside the tip
+    LEDs. The top one doubles as the hole for the hanging thread.
 
-Routing: each LED has one track, MCU pin -> resistor -> LED anode; the cathode
-goes to the ground pours. The tracks leave the MCU left and right and run
+Routing: each arm has one track from its MCU pin, which splits where the
+prongs branch off to three resistors, one per LED anode; the cathodes go to
+the ground pours. The tracks leave the MCU left and right and run
 round the cell as concentric arcs, the one for the nearest arm outermost, so
 none of them cross. VCC is a ring just outside the cell that joins both clip
 tabs. The front layer carries only what has to cross that ring or the LED
@@ -70,17 +71,25 @@ LOBE = 21.5      # tip of the lobe between two arms
 R_LOBE, R_INSIDE, R_CROTCH = 2.0, 1.0, 0.8
 
 # ---- parts along an arm ----------------------------------------------------
-R_AT = 26.1      # resistor centre; its pads are 0.825 either side
-LED_AT = 30.1
-GND_VIA_AT = 33.5
-RING = 2.7       # no copper within this radius of an LED slot, so it glows
+R_AT = 26.1      # the tip LED's resistor, on the arm's axis; its pads are 0.825 either side
+R_BEFORE = 4.7   # a prong's resistor is this far before its LED: clear of the bare end
+# Each LED sits at the centre of its prong's or arm tip's rounded end, and the
+# whole of that end, a disc as wide as the prong, is bare laminate on the
+# front: no solder mask and no copper, so it glows out to the board's edge.
+RING = W
+PRONG_LED = PRONG_LEN
+TIP_LED = TIP
+HOLE_AT = 36.5   # tooling holes, on the axes of the top and bottom arms
+HOLE_ARMS = (6, 3)
 
-# ---- arms and which LED each one carries -----------------------------------
+# ---- arms and which LED net each one carries -------------------------------
 # Screen angles: 0 is right, 90 is down. The order round the board follows
 # the order of the LED pins round the MCU, which is what lets every LED track
-# reach its arm without crossing another. D4/D5 share a timer channel and are
-# a mirrored pair; D1/D2 are the other mirrored pair.
-ARMS = {'D6': -90, 'D4': -30, 'D2': 30, 'D3': 90, 'D1': 150, 'D5': 210}
+# reach its arm without crossing another. LED4/LED5 share a timer channel and
+# are a mirrored pair; LED1/LED2 are the other mirrored pair. Arm n's LEDs
+# are D(3n-2) and D(3n) in the prongs and D(3n-1) in the tip, with resistors
+# R(3n+6) to R(3n+8) in the same order.
+ARMS = {6: -90, 4: -30, 2: 30, 3: 90, 1: 150, 5: 210}
 
 U1_AT = (0.0, 13.2)
 J1_ROWS = (18.4, 20.94, 23.48)       # pads 2/1, 4/3, -/5 (left/right)
@@ -175,7 +184,8 @@ def net(name):
     return found
 
 
-for ref in sorted(ARMS):                       # new LED footprint
+for ref in sorted(r for r in fps if r in comps and comps[r]['footprint'].endswith(LED_FP)):
+    # the template's LEDs: a different footprint
     old = fps[ref]
     new = pcbnew.FootprintLoad(PRETTY, LED_FP)
     new.SetFPID(pcbnew.LIB_ID('tree', LED_FP))
@@ -362,18 +372,13 @@ for angle in (0, 90, 180, 270):
 else:
     raise SystemExit('cannot orient J1')
 
-for ref, deg in ARMS.items():
-    axis = polar(1, deg)
-    inward = (-axis[0], -axis[1])
-    place(ref, *on_arm(deg, LED_AT), '1', inward)          # anode towards the middle
-    place('R' + ref[1], *on_arm(deg, R_AT), '1', inward)   # MCU side towards the middle
 C1_DEG, C2_DEG = 36.0, 25.0                                # clear of the switch's lobe
 for ref, deg in ('C1', C1_DEG), ('C2', C2_DEG):            # spokes from the VCC ring
     axis = polar(1, deg)
     place(ref, *polar(R_VCC + 0.775, deg), '1', (-axis[0], -axis[1]))
     fps[ref].FindPadByNumber('2').SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
 
-for i, y in enumerate((-TIP, TIP), 1):
+for i, y in enumerate((-HOLE_AT, HOLE_AT), 1):
     th = pcbnew.FootprintLoad(PRETTY, HOLE_FP)
     th.SetFPID(pcbnew.LIB_ID('tree', HOLE_FP))
     th.SetParent(board)
@@ -457,14 +462,7 @@ def angle_at(r, x=None, y=None):
 
 ux, uy = U1_AT
 R_PAD1 = R_AT - 0.825
-led_net = {ref: '/LED' + ref[1] for ref in ARMS}
-
-# ---- per arm: resistor -> LED, LED cathode -> ground via --------------------
-for ref, deg in ARMS.items():
-    n = ref[1]
-    line('Net-(D%s-A)' % n, B, [pad_xy('R' + n, '2'), pad_xy(ref, '1')], 0.25)
-    line('/GND', B, [pad_xy(ref, '2'), on_arm(deg, GND_VIA_AT)], GND_W)
-    via('/GND', *on_arm(deg, GND_VIA_AT))
+led_net = {n: '/LED%d' % n for n in ARMS}
 
 # ---- right-hand side: VCC ring, then D6 (top), D4, D2 from the inside out ---
 p6 = pad_xy('U1', '6')
@@ -491,7 +489,7 @@ D6_IN = 70.4
 line('/LED6', B, [p10, (p10[0] + 0.7, p10[1]), polar(R_D6_IN, D6_IN)])
 arc('/LED6', R_D6_IN, D6_IN, SW_OUT + 2)
 line('/LED6', B, [polar(R_D6_IN, SW_OUT + 2), polar(R_D6, SW_OUT)])
-arc_to_arm('/LED6', R_D6, SW_OUT, ARMS['D6'], R_PAD1)
+arc_to_arm('/LED6', R_D6, SW_OUT, ARMS[6], R_PAD1)
 
 p11 = pad_xy('U1', '11')
 start = (p11[0] + 0.25, math.sqrt(R_D4 ** 2 - (p11[0] + 0.25) ** 2))
@@ -517,13 +515,13 @@ line('/LED5', F, [led5_via, polar(R_D5_F, 110)])
 arc('/LED5', R_D5_F, 110, D5_BACK, layer=F)
 via('/LED5', *polar(R_D5_F, D5_BACK))
 line('/LED5', B, [polar(R_D5_F, D5_BACK), polar(R_D5, D5_BACK + 2)])
-arc_to_arm('/LED5', R_D5, D5_BACK + 2, ARMS['D5'], R_PAD1)
+arc_to_arm('/LED5', R_D5, D5_BACK + 2, ARMS[5], R_PAD1)
 
 led1_via = (p18[0] - 2.25, p18[1] + 0.4)
 line('/LED1', B, [p18, (p18[0] - 0.65, p18[1]), (p18[0] - 1.05, p18[1] + 0.4), led1_via])
 via('/LED1', *led1_via)
 line('/LED1', F, [led1_via, polar(R_D1_F, 109)])
-arc_to_arm('/LED1', R_D1_F, 109, ARMS['D1'], R_PAD1, layer=F)
+arc_to_arm('/LED1', R_D1_F, 109, ARMS[1], R_PAD1, layer=F)
 
 # ---- bottom arm: D3 down the middle of J1, SWCLK down its left edge -----------
 MARGIN = J1_X + 1.18                                       # track between J1 and the arm's edge
@@ -702,8 +700,51 @@ for name, r, lane, peak, turn in (('/LED4', R_D4, SW_AT - 0.25, SW_AT + 0.85, 1.
                                   ('/LED2', R_D2, SW_AT + 0.35, SW_AT + 1.35, 1.9)):
     line(name, B, [polar(r, SW_IN), S(lane, 4.5), S(lane, 2.9), S(peak, turn),
                    S(peak, -turn), S(lane, -2.9), S(lane, -4.5), polar(r, SW_OUT)])
-arc_to_arm('/LED4', R_D4, SW_OUT, ARMS['D4'], R_PAD1)
-arc_to_arm('/LED2', R_D2, SW_OUT, ARMS['D2'], R_PAD1)
+arc_to_arm('/LED4', R_D4, SW_OUT, ARMS[4], R_PAD1)
+arc_to_arm('/LED2', R_D2, SW_OUT, ARMS[2], R_PAD1)
+
+# --------------------------------------------------------------------------
+# The LEDs: one in each prong and one in each arm tip. An arm's three share
+# its MCU pin, each through a resistor of its own. The arm's track ends at
+# the tip LED's resistor, on the axis where the prongs branch off, and the
+# two prong resistors are fed from that pad.
+#
+# The bare end is as wide as the prong, so the pour cannot pass it and the far
+# pad (the cathode) cannot reach ground that way. Its track comes back past
+# the slot instead, inside the bare end but on the back, to a via on the near
+# side.
+# --------------------------------------------------------------------------
+H = math.sqrt(0.5)
+RETURN = 2.0                     # the cathode's track, this far off the LED's axis
+LEDS = {}                        # ref of each LED: where it is
+for n, deg in ARMS.items():
+    tip_r = 'R%d' % (3 * n + 7)
+    for k, side in enumerate((-1, 0, 1)):                  # prong, tip, prong
+        d_ref, r_ref = 'D%d' % (3 * n - 2 + k), 'R%d' % (3 * n + 6 + k)
+        if side:
+            # mm along the prong, and across it towards the middle of the board
+            def at(d, across=0.0, deg=deg, side=side):
+                return on_arm(deg, PRONG_AT + (d - across) * H, side * (d + across) * H)
+            led_at, r_at = PRONG_LED, PRONG_LED - R_BEFORE
+        else:
+            def at(d, across=0.0, deg=deg):
+                return on_arm(deg, d, across)
+            led_at, r_at = TIP_LED, R_AT
+        o, e = at(0), at(1)
+        inward = (o[0] - e[0], o[1] - e[1])
+        place(d_ref, *at(led_at), '1', inward)             # anode towards the middle
+        place(r_ref, *at(r_at), '1', inward)               # MCU side towards the middle
+        LEDS[d_ref] = at(led_at)
+        path = [pad_xy(r_ref, '2'), pad_xy(d_ref, '1')]
+        if not side and n in HOLE_ARMS:                    # step round the tooling hole
+            path[1:1] = [at(HOLE_AT - 1.7), at(HOLE_AT - 0.4, -1.3),
+                         at(HOLE_AT + 0.4, -1.3), at(HOLE_AT + 1.7)]
+        line(fps[r_ref].FindPadByNumber('2').GetNetname(), B, path, 0.25)
+        back = at(led_at - 3.2, RETURN)
+        line('/GND', B, [pad_xy(d_ref, '2'), at(led_at + 1.5, RETURN), back], 0.25)
+        via('/GND', *back)
+    for k in (0, 2):
+        line(led_net[n], B, [pad_xy(tip_r, '1'), pad_xy('R%d' % (3 * n + 6 + k), '1')])
 
 # --------------------------------------------------------------------------
 # Zones
@@ -731,8 +772,15 @@ def keepout(name, layer, x, y, r, tracks, vias=False):
     board.Add(z)
 
 
-for ref, deg in ARMS.items():
-    x, y = on_arm(deg, LED_AT)
+for ref, (x, y) in LEDS.items():
+    bare = pcbnew.PCB_SHAPE(board)                         # the footprint only opens 5 mm
+    bare.SetShape(pcbnew.SHAPE_T_CIRCLE)
+    bare.SetCenter(V(x, y))
+    bare.SetEnd(V(x + RING, y))
+    bare.SetFilled(True)
+    bare.SetWidth(0)
+    bare.SetLayer(pcbnew.F_Mask)
+    board.Add(bare)
     keepout('%s glow ring' % ref, F, x, y, RING, tracks=False)
     keepout('%s glow ring' % ref, B, x, y, RING, tracks=True)
 keepout('under the cell', B, 0, 0, R_KEEP, tracks=True, vias=True)

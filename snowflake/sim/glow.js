@@ -6,7 +6,7 @@
 //    leave what they carry in a 64 x 64 x 16 grid round the LED. It does not
 //    depend on the camera, so it only reruns when a parameter changes.
 //  - Display (index.html). A shader looks through that grid along each view
-//    ray. All six LEDs are alike, so they share the one grid.
+//    ray. All the LEDs are alike, so they share the one grid.
 //
 // The model follows tools/render_glow.py: an even scattering and absorbing
 // slab, light leaving through the bare ring on the front, copper reflecting
@@ -17,7 +17,7 @@
 // Units are mm, in the LED's own frame: x across the arm (the slot's long
 // axis), y along the arm, z from the back face (0) to the front (H).
 
-export const G = 3.2;            // the grid spans -G..G in x and y
+export const G = 3.4;            // the grid spans -G..G in x and y
 export const H = 1.51;           // laminate thickness, as in KiCad's 3D model
 const NX = 64, NZ = 16, TILES = 4, ATLAS = NX * TILES;
 const VOXEL = (2 * G / NX) ** 2 * (H / NZ);          // mm^3
