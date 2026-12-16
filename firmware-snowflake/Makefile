@@ -76,7 +76,7 @@ $(BUILD)/app.wasm: app.c app.h Makefile
 	clang --target=wasm32 -O2 -std=gnu11 -Wall -Wextra -Wno-initializer-overrides \
 	    -ffreestanding -nostdlib -Wl,--no-entry \
 	    -Wl,--export=app_sample -Wl,--export=app_frame -Wl,--export=app_duty \
-	    -Wl,--export=app_loudness app.c -o $@
+	    -Wl,--export=app_loudness -Wl,--export=app_brightness app.c -o $@
 
 $(SIM): $(BUILD)/app.wasm
 	@mkdir -p $(dir $@)

@@ -204,20 +204,20 @@ function fan() {
 }
 
 export const SOUNDS = [
-  { id: 'quiet', name: 'Quiet room', about: 'no sound: after 3 s one arm at a time glows dimly' },
+  { id: 'quiet', name: 'Quiet room', about: 'no sound: the snow falls dimly' },
   { id: 'sweep', name: 'Tone sweep, 80 Hz to 3.5 kHz', make: sweep,
-    about: 'a steady sound only glows: the glow climbs from the bottom arm to the upper pair' },
+    about: 'a steady sound: the snow stays a little brighter, with no pulses' },
   { id: 'tones', name: 'Three tones: 150, 500, 3000 Hz', make: threeTones,
-    about: 'each tone flashes its arm and the top one as it starts, then glows' },
+    about: 'the snow brightens as each tone starts, then settles' },
   { id: 'drums', name: 'Drum beat', make: drums,
-    about: 'kick flashes the bottom arm, hi-hat the upper pair, snare everything' },
+    about: 'the snow pulses on every kick, snare and hi-hat' },
   { id: 'jingle', name: 'Jingle Bells', make: jingleBells,
-    about: 'a flash per note: bass on the bottom arm, tune on the lower pair, sleigh bells on the upper pair' },
+    about: 'the snow pulses with the notes' },
   { id: 'speech', name: 'Speech-like babble', make: speech,
-    about: 'a flash per syllable, about four a second' },
-  { id: 'claps', name: 'Hand claps', make: claps, about: 'short and sharp: the upper pair and the top arm' },
+    about: 'the snow pulses with the syllables' },
+  { id: 'claps', name: 'Hand claps', make: claps, about: 'a bright pulse per clap' },
   { id: 'fan', name: 'Fan noise, steady', make: fan,
-    about: 'background rumble: learnt in a few seconds, then dark' },
+    about: 'background rumble: learnt in a few seconds, then the snow is as dim as in a quiet room' },
   { id: 'mic', name: 'This computer\'s microphone', about: 'live: talk, clap or play music' },
 ];
 

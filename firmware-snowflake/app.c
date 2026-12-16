@@ -2,12 +2,14 @@
  * Audio filters and the mapping from sound to LED brightness for the
  * snowflake ornament. No hardware access: see app.h.
  *
- * What the LEDs show is the rhythm of the sound more than its loudness. A
- * voice rises and falls four or five times a second, once per syllable, and
- * music has its beats; an arm flashes when its band of frequencies gets
- * louder and fades in about 0.15 s. A sound that just carries on leaves a
- * low glow. Brightness is relative to the loudest sound of the last few
- * seconds, so a quiet voice lights the arms as fully as loud music does.
+ * The LEDs always show the same pattern, snow falling from the top arm to
+ * the bottom one, dimly. Sound makes it brighter, and what counts is the
+ * rhythm of the sound more than its loudness: a voice rises and falls four
+ * or five times a second, once per syllable, and music has its beats, and
+ * the snow brightens each time a band of frequencies gets louder and dims
+ * again in a quarter of a second. A sound that just carries on adds a little.
+ * How much brighter is relative to the loudest sound of the last few
+ * seconds, so a quiet voice does as much as loud music.
  *
  * The CPU has 384 cycles per sample and no fast multiplier, so the per-sample
  * work is shifts and adds only. Everything else runs once per frame, on
@@ -123,16 +125,16 @@ static struct {
 #define GATE 6u     /* a band counts as sound this far above its floor: 2.8 times */
 #define ONSET 3u    /* and as getting louder this far above `recent`: 1.7 times */
 
-/* The loudest any band has been lately, falling 3 dB a second. Brightness is
- * measured down from here: full at the reference, dark 24 dB below it.
+/* The loudest any band has been lately, falling 3 dB a second. A band's
+ * sound is measured down from here: 32 at the reference, 0 at 24 dB below.
  *
  * Voices and most music have far less in the high band than lower down, so
- * before the comparison the high band is counted as TILT louder than it
- * measured; without that the upper arms would rarely light. */
+ * before the comparison the high band is counted as louder than it
+ * measured; without that consonants would hardly show. */
 static const uint8_t tilt[BAND_COUNT] = {[BAND_HIGH] = 6}; /* 9 dB */
 static uint8_t reference;
 
-static uint8_t shown[BAND_COUNT];   /* brightness for the band's sound, 0..32 */
+static uint8_t shown[BAND_COUNT];   /* how loud the band's sound is, 0..32 */
 static bool onset[BAND_COUNT];
 
 static void measure(uint32_t frame)
@@ -186,104 +188,119 @@ static void measure(uint32_t frame)
 
 /* ---- Per frame: LEDs ------------------------------------------------------ */
 
-/* Rises 0..peak..0 over `period` frames; period is a power of two and
- * peak = period / 2. */
-static uint32_t triangle(uint32_t t, uint32_t period)
+/* The pattern is snow falling, and it runs whether or not there is sound: a
+ * light comes in at the top arm and drifts down through the upper pair and
+ * the lower pair to the bottom arm, leaving a trail that fades behind it.
+ * Sound does not change the pattern, only how bright it is.
+ *
+ * Positions are in sixteenths of the distance from one row of arms to the
+ * next, and a flake falls one of those per frame: half a second per row. */
+#define ROW 16
+#define RISE 8          /* an arm brightens over this distance as a flake arrives */
+#define TRAIL 64        /* and fades over this distance behind it: 2 s */
+#define DRIFT 4         /* one side of the lower pair leads the other by twice this */
+#define END (3 * ROW + TRAIL)   /* where the bottom arm's trail has gone */
+
+static struct {
+    int8_t at;          /* -RISE..END; at END the flake is gone */
+    bool left;          /* the lower left arm lights before the lower right */
+} flake[2] = {{-RISE, false}, {END, false}};
+
+/* A flake's light on an arm whose row is at `row`, 0..LEVEL_MAX. */
+static unsigned flake_light(int at, int row)
 {
-    t &= period - 1;
-    return t > period / 2 ? period - t : t;
+    int d = at - row;
+
+    if (d < -RISE || d >= TRAIL)
+        return 0;
+    return d < 0 ? LEVEL_MAX + 4 * d : LEVEL_MAX - d / 2;
 }
 
-/* Power-on: a light runs down the snowflake once, top to bottom. */
-static void show_sweep(uint32_t t)
-{
-    static const uint8_t delay[CH_COUNT] = {
-        [CH_TOP] = 0,          [CH_UPPER] = 12,  [CH_LOWER_RIGHT] = 24,
-        [CH_LOWER_LEFT] = 24,  [CH_BOTTOM] = 36,
-    };
-
-    for (unsigned c = 0; c < CH_COUNT; c++) {
-        /* Frames since or until this channel's peak, 0..32 */
-        uint32_t d = 32u - triangle(t - delay[c], 64);
-        uint32_t fall = d + d + d;
-
-        level[c] = fall < LEVEL_MAX ? LEVEL_MAX - fall : 0;
-    }
-}
-
-static void raise(unsigned channel, unsigned to)
-{
-    if (to > LEVEL_MAX)
-        to = LEVEL_MAX;
-    if (level[channel] < to)
-        level[channel] = to;
-}
-
-/* Quiet room: one arm at a time (or the upper pair, which is one channel)
- * glows dimly, about every 1.7 s, so the ornament does not look switched
- * off. */
-#define IDLE_LEVEL 14
-static void show_idle(void)
+static void snowfall(uint8_t pattern[CH_COUNT])
 {
     static uint16_t lfsr = 0xACE1u;
+    static uint8_t wait = 2 * ROW + 12;     /* frames until the next flake starts */
 
     lfsr = (lfsr >> 1) ^ (-(lfsr & 1u) & 0xB400u);
-    /* One frame in 32 draws a channel number 0..7, and five of those eight
-     * are channels. */
-    if ((lfsr & 0x1Fu) == 0) {
-        unsigned c = (lfsr >> 8) & 7u;
+    /* A new flake every 2 to 3 s. One takes 3.75 s to fall and fade, so
+     * there are one or two at a time and two slots are enough. */
+    if (--wait == 0) {
+        unsigned f = flake[0].at >= END ? 0 : 1;
 
-        if (c < CH_COUNT)
-            raise(c, IDLE_LEVEL);
+        flake[f].at = -RISE;
+        flake[f].left = lfsr & 0x100u;
+        wait = 4 * ROW + (lfsr & 31u);
+    }
+
+    for (unsigned c = 0; c < CH_COUNT; c++)
+        pattern[c] = 0;
+    for (unsigned f = 0; f < 2; f++) {
+        int at = flake[f].at;
+        int drift = flake[f].left ? DRIFT : -DRIFT;
+        const int row[CH_COUNT] = {
+            [CH_TOP] = 0,
+            [CH_UPPER] = ROW,
+            [CH_LOWER_RIGHT] = 2 * ROW + drift,
+            [CH_LOWER_LEFT] = 2 * ROW - drift,
+            [CH_BOTTOM] = 3 * ROW,
+        };
+
+        if (at >= END)
+            continue;
+        for (unsigned c = 0; c < CH_COUNT; c++) {
+            unsigned light = flake_light(at, row[c]);
+
+            if (light > pattern[c])
+                pattern[c] = light;
+        }
+        flake[f].at = at + 1;
     }
 }
 
-#define FADE 4      /* levels per frame: a flash is down to an eighth in 0.15 s */
-#define GLOW 12     /* a sound that carries on shows this far below its flash */
-#define POP 4       /* and a flash this far above, if there is room */
+/* How bright the snowfall is, 0..LEVEL_MAX. In a quiet room it stays at
+ * QUIET. Each syllable or beat (a band getting louder) takes it up, as far
+ * as that sound is loud compared with the loudest of the last few seconds,
+ * and it falls back in about a quarter of a second, so the snow pulses with
+ * the rhythm of the voice. A sound that carries on holds it part of the way
+ * up. */
+#define QUIET QUIET_BRIGHTNESS
+#define FADE 4      /* levels of `heard` per frame */
+#define GLOW 20     /* a sound that carries on counts this far below its onset */
+#define POP 4       /* and an onset this far above, if there is room */
+
+static uint8_t heard;       /* the sound's share of the brightness, 0..32 */
+static uint8_t brightness = LEVEL_MAX;
 
 void app_frame(void)
 {
-    static const uint8_t first[BAND_COUNT] = {
-        [BAND_LOW] = CH_BOTTOM, [BAND_MID] = CH_LOWER_RIGHT, [BAND_HIGH] = CH_UPPER,
-    };
     static uint32_t frame;
-    static uint32_t quiet; /* frames since the last sound */
-    bool sound = false;
+    uint8_t pattern[CH_COUNT];
 
     measure(frame);
+    heard = heard > FADE ? heard - FADE : 0;
+    for (unsigned b = 0; b < BAND_COUNT; b++) {
+        unsigned to = !shown[b] ? 0 :
+                      onset[b] ? shown[b] + POP :
+                      shown[b] > GLOW ? shown[b] - GLOW : 0;
+
+        if (to > LEVEL_MAX)
+            to = LEVEL_MAX;
+        if (to > heard)
+            heard = to;
+    }
+
     if (frame < BOOT_FRAMES) {
-        /* The amplifier is still settling, so what it hears is not shown;
-         * the noise floors are already being learnt. */
-        show_sweep(frame++);
-        return;
+        /* Power-on: the first flake falls at full brightness, to show the
+         * ornament is on. The amplifier is still settling, so what it hears
+         * is not shown; the noise floors are already being learnt. */
+        heard = LEVEL_MAX;
     }
     frame++;
+    brightness = QUIET + ((LEVEL_MAX - QUIET) * heard + 16) / 32;
 
+    snowfall(pattern);
     for (unsigned c = 0; c < CH_COUNT; c++)
-        level[c] = level[c] > FADE ? level[c] - FADE : 0;
-    for (unsigned b = 0; b < BAND_COUNT; b++) {
-        unsigned to;
-
-        if (shown[b] == 0)
-            continue;
-        sound = true;
-        to = onset[b] ? shown[b] + POP : shown[b] > GLOW ? shown[b] - GLOW : 0;
-        raise(first[b], to);
-        if (b == BAND_MID)
-            raise(CH_LOWER_LEFT, to);
-        /* The top arm follows every syllable and beat, whichever band it
-         * is in, and none of the glow. */
-        if (onset[b])
-            raise(CH_TOP, to);
-    }
-
-    if (sound)
-        quiet = 0;
-    else if (quiet < IDLE_FRAMES)
-        quiet++;
-    else
-        show_idle();
+        level[c] = (pattern[c] * brightness + 16) >> 5;
 }
 
 uint32_t app_duty(unsigned channel)
@@ -294,4 +311,9 @@ uint32_t app_duty(unsigned channel)
 unsigned app_loudness(unsigned b)
 {
     return shown[b];
+}
+
+unsigned app_brightness(void)
+{
+    return brightness;
 }

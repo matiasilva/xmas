@@ -4,10 +4,9 @@
  * code runs on the MCU (main.c) and in the host tests (test.c).
  *
  * The ornament has no button: the slide switch connects the cell, the LEDs
- * sweep once to show it is on, and from then on they follow the microphone:
- * an arm flashes each time its band of frequencies gets louder (a syllable,
- * a beat), the top arm flashes with all of them, and brightness is relative
- * to the loudest sound of the last few seconds. See app.c.
+ * show snow falling from the top arm to the bottom one, and the microphone
+ * sets how bright it is: dim in a quiet room, brighter with each syllable
+ * or beat, relative to the loudest sound of the last few seconds. See app.c.
  */
 #ifndef APP_H
 #define APP_H
@@ -26,8 +25,7 @@
  * switches during counts 160..224, which is when the microphone is sampled. */
 #define DUTY_MAX 160
 
-#define BOOT_FRAMES 64  /* the sweep after power-on: 2 s */
-#define IDLE_FRAMES 96  /* quiet for 3 s: start the slow twinkle */
+#define BOOT_FRAMES 64  /* full brightness after power-on, for the first flake: 2 s */
 
 /* PWM channels, top of the snowflake to bottom. A channel lights a whole arm:
  * its three LEDs (two prong ends and the tip) are on one MCU pin. The two
@@ -42,13 +40,13 @@ enum {
     CH_COUNT
 };
 
-/* Frequency bands, chosen for a voice. The split points are approximate: the
- * filters are gentle (12 dB per octave), so a tone also shows, dimmer, in the
- * band next door. */
+/* Frequency bands, chosen for a voice. Each is listened to for syllables and
+ * beats on its own, so a consonant is noticed while a vowel carries on. The
+ * split points are approximate: the filters are gentle (12 dB per octave). */
 enum {
-    BAND_LOW,  /* below about 300 Hz, a voice's pitch: the bottom arm */
-    BAND_MID,  /* 300 Hz to 1.5 kHz, its vowels:       the lower pair */
-    BAND_HIGH, /* above 1.5 kHz, "s" and "t":          the upper pair */
+    BAND_LOW,  /* below about 300 Hz: a voice's pitch */
+    BAND_MID,  /* 300 Hz to 1.5 kHz:  its vowels */
+    BAND_HIGH, /* above 1.5 kHz:      "s" and "t" */
     BAND_COUNT
 };
 
@@ -62,9 +60,13 @@ void app_frame(void);
 /* A channel's PWM on-time out of PWM_PERIOD. Never more than DUTY_MAX. */
 uint32_t app_duty(unsigned channel);
 
-/* How brightly a band's sound was shown in the last frame, 0..32, relative to
- * the loudest sound of the last few seconds; 0 if the band is at its
- * background level. For the tests and the simulator. */
+/* How loud a band's sound was in the last frame, 0..32, relative to the
+ * loudest sound of the last few seconds; 0 if the band is at its background
+ * level. For the tests and the simulator. */
 unsigned app_loudness(unsigned band);
+
+/* How bright the snowfall is, QUIET_BRIGHTNESS..32. For the same. */
+#define QUIET_BRIGHTNESS 12
+unsigned app_brightness(void);
 
 #endif
