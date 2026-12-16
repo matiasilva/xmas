@@ -18,7 +18,7 @@ To find out why a board is not working:
     make ledtest            (or: ./program.py --test build/test.bin)
 
 programs a test firmware instead, which holds all six LEDs on at full
-brightness and turns them off while the button is held. It checks from the
+brightness. It checks from the
 probe that every LED pin is really high, then tells you what to look for.
 Program the real firmware again afterwards.
 
@@ -56,10 +56,11 @@ RCC_CFGR = 0x40021008
 RCC_APBENR1 = 0x4002103C
 RCC_APBENR1_DBGEN = 1 << 27
 DBGMCU_CR = 0x40015804
-GPIOA_PUPDR = 0x5000000C
+ADC_CR = 0x40012408
+ADC_CR_ADEN = 1 << 0
+ADC_DR = 0x40012440
 GPIOA_IDR = 0x50000010
 GPIOB_IDR = 0x50000410
-BUTTON_PIN = 6
 # LED, position, port IDR, pin number, MCU package pin
 LEDS = (
     ('D1', 'lower left', GPIOA_IDR, 5, 18),
@@ -210,18 +211,23 @@ def clear_debug_stop(target):
 
 
 def check_firmware_starts(target):
-    """After its start-up delay the firmware turns on the button pull-up; a
-    blank or crashed MCU never does. Also catches a stuck or shorted button."""
+    """The firmware enables the ADC as soon as it starts; a blank or crashed
+    MCU never does. Then look at what the ADC reads from the microphone
+    amplifier: stuck at either end of its range means that stage is not
+    working (the firmware keeps converting, so the register is fresh)."""
     deadline = time.monotonic() + 5.0
     while time.monotonic() < deadline:
-        if (target.read32(GPIOA_PUPDR) >> (BUTTON_PIN * 2)) & 3 == 1:
+        if target.read32(ADC_CR) & ADC_CR_ADEN:
             break
         time.sleep(0.05)
     else:
         raise CheckFailed('firmware did not start')
-    time.sleep(0.05)
-    if not (target.read32(GPIOA_IDR) >> BUTTON_PIN) & 1:
-        raise CheckFailed('button reads as pressed: stuck or shorted?')
+    time.sleep(1.0)                     # let the amplifier settle after power-up
+    readings = [target.read32(ADC_DR) & 0xFFF for _ in range(20)]
+    if max(readings) < 40:
+        raise CheckFailed('microphone amplifier reads 0 V: check MK1, U2 and their joints')
+    if min(readings) > 4055:
+        raise CheckFailed('microphone amplifier reads the supply voltage: check U2, R7, R8, C6')
 
 
 def check_led_pins_high(target):
@@ -272,10 +278,14 @@ def program_board(session, image_path, image, test=False):
     verify_flash(target, image)
     say('  starting firmware ...')
     target.reset()
-    check_firmware_starts(target)
     if test:
+        # The test firmware does nothing but drive the LED pins, so those
+        # reading high is also the sign that it started.
+        time.sleep(0.2)
         say('  checking LED pins ...')
         check_led_pins_high(target)
+    else:
+        check_firmware_starts(target)
     clear_debug_stop(target)
 
 
@@ -376,8 +386,7 @@ def main():
 
     say(f'{BOLD}{args.image}: {len(image)} bytes')
     if args.test:
-        say('TEST FIRMWARE: all six LEDs on at full brightness, off while the button is held.',
-            YELLOW)
+        say('TEST FIRMWARE: all six LEDs on at full brightness.', YELLOW)
         say('It draws about 7 mA all the time. Program the real firmware afterwards.', YELLOW)
     while True:
         say(f'\n{BOLD}Press the probe onto the board and hold it.')
@@ -403,8 +412,8 @@ def main():
                 debug_log.write('\n'.join(last_logged) + '\n')
                 debug_log.flush()
             if 'WAIT ACK' in reason:
-                reason = ('MCU found but asleep in Stop mode: wake it by holding the '
-                          'badge button, or power it up with the probe already on')
+                reason = ('MCU found but not answering: power it up with the probe '
+                          'already on')
             elif 'Access denied' in reason:
                 reason = 'another program is using the debug probe'
             status(f'  {SPINNER[tries % len(SPINNER)]} looking for a board: try {tries}, '
@@ -434,7 +443,7 @@ def main():
             play('Glass', sound)
             ok = True
             if args.test:
-                say('All six LEDs should now be lit. Hold the button: all should go out.')
+                say('All six LEDs should now be lit.')
                 say('The MCU drives every LED pin high, so for an LED that stays dark check '
                     'the LED (fitted the right way round?), its resistor and the joints:')
                 for led, position, port, pin, package_pin in LEDS:

@@ -1,5 +1,6 @@
 // Battery life estimate for the snowflake: a CR2032 feeding six blue LEDs,
-// each through 220 ohm from an MCU pin, and the MCU itself.
+// each through 220 ohm from an MCU pin, the MCU, the microphone and its
+// amplifier.
 //
 // Nothing here has been measured on the board. The LED curve is fitted to the
 // XL-3216UBC-FB datasheet and the cell to typical CR2032 discharge curves;
@@ -9,14 +10,16 @@
 
 export const SERIES = 220;          // R1..R6, ohms
 export const PIN = 40;              // MCU pin driving high, ohms (assumed)
-export const MCU_MA = 0.1;          // running on the LSI and sleeping between frames, mA.
-                                    // Datasheet: 85 uA with flash sleep, which the firmware cannot use.
+// Everything but the LEDs, mA, whenever the switch is on. A guess: the MCU
+// at 3 MHz, asleep between samples, with its ADC (0.3 to 0.5; the datasheet
+// gives no figure for 3 MHz), plus 0.165 for the microphone and amplifier.
+export const BASE_MA = 0.6;
+export const PWM_PERIOD = 384;      // app.h
 export const CAPACITY_MAH = 225;    // CR2032 to 2.0 V at a light load
-export const FRAMES_PER_HOUR = 32 * 3600;
 
 // PWM channels in firmware order: how many LEDs each drives, and whether it
-// is on at the start of the 128 Hz period or at the end (main.c, leds_write).
-// Peak duty is 50%, so the two halves never overlap.
+// is on at the start of the PWM period or at the end (main.c, leds_write).
+// Peak duty is 160 of 384, so the two halves never overlap.
 const CHANNEL_LEDS = [1, 2, 1, 1, 1];
 const AT_START = [true, false, true, false, true];
 
@@ -49,7 +52,7 @@ export function cell(used) {
 // resistance, so each one gets less the more are lit.
 function ledCurrent(n, { volts, ohms }, vf20) {
   if (n === 0) return 0;
-  const rail = volts - ohms * MCU_MA / 1000;
+  const rail = volts - ohms * BASE_MA / 1000;
   const drop = ma => ledVolts(ma, vf20) + ma / 1000 * (SERIES + PIN + n * ohms);
   if (drop(1e-6) >= rail) return 0;
   let lo = 1e-6, hi = 20;
@@ -66,7 +69,7 @@ function table(state, vf20) {
 }
 
 // Average LED current over one PWM period, mA, summed over all LEDs, for
-// the firmware's five duties (each 0..256).
+// the firmware's five duties (each out of PWM_PERIOD).
 function ledAverage(duties, each) {
   let total = 0;
   for (const start of [true, false]) {
@@ -79,7 +82,7 @@ function ledAverage(duties, each) {
     let before = 0;
     on.forEach((duty, index) => {
       const lit = on.length - index;
-      total += (duty - before) / 256 * lit * each[lit];
+      total += (duty - before) / PWM_PERIOD * lit * each[lit];
       before = duty;
     });
   }
@@ -88,7 +91,7 @@ function ledAverage(duties, each) {
 
 // What the cell supplies right now, mA.
 export function drawNow(duties, used = 0, vf20 = VF_TYPICAL) {
-  return MCU_MA + ledAverage(duties, table(cell(used), vf20));
+  return BASE_MA + ledAverage(duties, table(cell(used), vf20));
 }
 
 // frames: a stretch of a pattern, as arrays of five duties.
@@ -103,14 +106,14 @@ export function estimate(frames, vf20 = VF_TYPICAL) {
     return sum / frames.length;
   };
   const fresh = average(0);
-  if (fresh < 1e-4) return { ma: MCU_MA + fresh, toHalf: 0, toDark: 0, lights: false };
+  if (fresh < 1e-4) return { ma: BASE_MA + fresh, toHalf: 0, toDark: 0, lights: false };
   const STEPS = 200;
   let hours = 0, toHalf = null, toDark = null;
   for (let step = 0; step < STEPS && toDark === null; step++) {
     const leds = average((step + 0.5) / STEPS);
     if (toHalf === null && leds < fresh / 2) toHalf = hours;
     if (leds < fresh / 10) { toDark = hours; break; }
-    hours += CAPACITY_MAH / STEPS / (MCU_MA + leds);
+    hours += CAPACITY_MAH / STEPS / (BASE_MA + leds);
   }
-  return { ma: MCU_MA + fresh, toHalf: toHalf ?? hours, toDark: toDark ?? hours, lights: true };
+  return { ma: BASE_MA + fresh, toHalf: toHalf ?? hours, toDark: toDark ?? hours, lights: true };
 }

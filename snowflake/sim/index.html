@@ -39,9 +39,19 @@
     padding: 8px 16px;
     cursor: pointer;
   }
-  #press { font-weight: 600; padding: 8px 22px; touch-action: none; user-select: none; -webkit-user-select: none; }
-  #press.down { background: #24365c; border-color: var(--blue); }
-  button:focus-visible, input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  #power { font-weight: 600; min-width: 7.5em; }
+  #power.on { background: #24365c; border-color: var(--blue); }
+  select {
+    font: inherit; color: var(--ink); background: #121a2a;
+    border: 1px solid #2b3956; border-radius: 8px; padding: 8px 10px; max-width: 100%;
+  }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  #heard { display: flex; gap: 10px 22px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  #scope { width: 300px; height: 64px; border: 1px solid var(--line); border-radius: 6px; flex: none; }
+  #bands { display: grid; grid-template-columns: auto 150px 2em; gap: 4px 10px; align-items: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+  #bands span { color: var(--dim); }
+  #bands i { display: block; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  #bands i b { display: block; height: 100%; width: 0; background: var(--blue); }
   label { display: flex; gap: 8px; align-items: center; color: var(--dim); }
   input[type=range] { accent-color: var(--blue); width: 130px; }
   output { min-width: 5.5em; font-variant-numeric: tabular-nums; }
@@ -62,9 +72,19 @@
 
 <div id="panel">
   <p id="status" role="status">Loading…</p>
-  <p id="hint" class="dim">Drag to turn the board, scroll or pinch to zoom.</p>
+  <p id="hint" class="dim">Pick a sound. Drag to turn the board, scroll or pinch to zoom.</p>
   <div class="row">
-    <button id="press" type="button">Button</button>
+    <button id="power" type="button" class="on" aria-pressed="true">Switch: on</button>
+    <label>Sound <select id="sound"></select></label>
+    <label>Level <input id="level" type="range" min="40" max="100" step="1" value="65"><output></output></label>
+    <label><input id="hear" type="checkbox" checked> Play it aloud</label>
+  </div>
+  <div id="heard">
+    <canvas id="scope" width="600" height="128" aria-label="What the ADC read over the last 8 seconds"></canvas>
+    <div id="bands"></div>
+    <p id="range" class="dim"></p>
+  </div>
+  <div class="row">
     <label>Room light <input id="room" type="range" min="0" max="100" value="50"></label>
     <button id="front" type="button">Front</button>
     <button id="back" type="button">Back</button>
@@ -77,7 +97,7 @@
   </div>
   <p id="unsupported" class="dim" hidden>This browser cannot render to float textures, so the LEDs' glow is not shown.</p>
   <div id="duties"></div>
-  <p id="battery" class="dim" title="An estimate, not a measurement: LED curve from the datasheet, typical CR2032, LEDs of 3.0 V forward voltage at 20 mA. The range is for LEDs of 2.8 to 3.2 V."></p>
+  <p id="battery" class="dim" title="An estimate, not a measurement: LED curve from the datasheet, typical CR2032, LEDs of 3.0 V forward voltage at 20 mA, and a guessed 0.6 mA for the MCU, microphone and amplifier. The range is for LEDs of 2.8 to 3.2 V."></p>
 </div>
 
 <script src="firmware.js"></script>
@@ -91,11 +111,13 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createGlow, GEOMETRY, SAMPLE, G, H } from './glow.js';
-import { drawNow, estimate, VF_LOW, VF_HIGH } from './battery.js';
+import { drawNow, estimate, VF_LOW, VF_HIGH, BASE_MA, CAPACITY_MAH } from './battery.js';
+import { SOUNDS, soundBuffer, Microphone, countsFor, RATE, REST } from './sounds.js';
 
 // Must match firmware-snowflake/app.h and app.c.
-const FRAME_MS = 1000 / 32;
-const PATTERNS = ['Twinkle', 'Cascade', 'Breathing', 'Alternate', 'Steady glow'];
+const PWM_PERIOD = 384;
+const BOOT_FRAMES = 64;
+const BANDS = ['Low, under 300 Hz', 'Mid, 300 to 900 Hz', 'High, over 900 Hz'];
 // PWM channels in firmware order, and the LEDs each one lights. LEDs are
 // numbered clockwise from the top arm, as in the model: lens0..5.
 const CHANNELS = [
@@ -116,7 +138,6 @@ const canvas = document.getElementById('board');
 const view = document.getElementById('view');
 const statusLine = document.getElementById('status');
 const hint = document.getElementById('hint');
-const pressButton = document.getElementById('press');
 const roomSlider = document.getElementById('room');
 const dutyCells = CHANNELS.map(channel => {
   const cell = document.createElement('div');
@@ -174,11 +195,9 @@ roomSlider.addEventListener('input', setRoomLight);
 setRoomLight();
 
 // ---- model ---------------------------------------------------------------
-const buttonMeshes = [];
 const ledPlaces = [];           // each LED's lens, which marks where it sits on the board
 const boardMaterials = {};      // 'mask' and 'fr4', for the ring overlays
 let board = null;
-let button = null, buttonRest = 0;
 
 async function loadModel() {
   const gltf = await new GLTFLoader().loadAsync('board.glb');
@@ -198,11 +217,7 @@ async function loadModel() {
       object.material.side = THREE.DoubleSide;
     }
     if (object.name === 'mask' || object.name === 'fr4') boardMaterials[object.name] = object.material;
-    for (let o = object; o; o = o.parent) {
-      if (o.name === 'button') { button = o; buttonMeshes.push(object); break; }
-    }
   });
-  if (button) buttonRest = button.position.y;
 }
 
 // ---- glow ----------------------------------------------------------------
@@ -365,156 +380,283 @@ function setOptics() {
 }
 
 // ---- firmware ------------------------------------------------------------
-let firmware;
-let buttonDown = false;
-let awake = false;               // false: the MCU is in Stop, waiting for a press
+// The page does what main.c does: one ADC sample per PWM period into
+// app_sample(), and app_frame() whenever that says a frame is complete.
+// sounds.js stands in for the microphone, the amplifier and the ADC.
+let firmware = null;             // null while the switch is off
+let firmwareBytes;
+let frames = 0;                  // since switching on
 let duties = [0, 0, 0, 0, 0];
+let loudness = [0, 0, 0];
 
-function setButton(down) {
-  buttonDown = down;
-  pressButton.classList.toggle('down', down);
-  if (button) button.position.y = buttonRest - (down ? 0.25 : 0);   // model units: mm
+const powerButton = document.getElementById('power');
+const soundSelect = document.getElementById('sound');
+const levelSlider = document.getElementById('level');
+const hearBox = document.getElementById('hear');
+const rangeLine = document.getElementById('range');
+for (const sound of SOUNDS) soundSelect.add(new Option(sound.name, sound.id));
+const bandCells = BANDS.map(name => {
+  const label = document.createElement('span'), bar = document.createElement('i'), value = document.createElement('b');
+  label.textContent = name;
+  bar.append(document.createElement('b'));
+  document.getElementById('bands').append(label, bar, value);
+  return { bar: bar.firstChild, value };
+});
+
+// The sound being heard: a looping demo buffer, the computer's microphone,
+// or nothing.
+let sound = SOUNDS[0];
+let samples = null;              // the demo sound, at RATE
+let position = 0;                // next sample of it to hear
+let owed = 0;                    // input samples due but not yet heard
+let microphone = new Microphone(RATE);
+let audio = null;                // AudioContext, made at the first sound: browsers want a click first
+let player = null, playerStarted = 0;
+let live = null;                 // { stream, analyser, data } while listening to the microphone
+
+// The last 8 s of the ADC: its lowest and highest reading in each frame.
+const SCOPE_FRAMES = 256;
+const scopeLow = new Float32Array(SCOPE_FRAMES).fill(REST);
+const scopeHigh = new Float32Array(SCOPE_FRAMES).fill(REST);
+let scopeAt = 0, frameLow = 4095, frameHigh = 0;
+
+function onSample(adc) {
+  if (adc < frameLow) frameLow = adc;
+  if (adc > frameHigh) frameHigh = adc;
+  if (firmware.app_sample(adc) === 0) return;
+  firmware.app_frame();
+  frames++;
+  duties = CHANNELS.map((_, channel) => firmware.app_duty(channel));
+  loudness = BANDS.map((_, band) => firmware.app_loudness(band));
+  scopeLow[scopeAt] = frameLow; scopeHigh[scopeAt] = frameHigh;
+  scopeAt = (scopeAt + 1) % SCOPE_FRAMES;
+  frameLow = 4095; frameHigh = 0;
+  noteForBattery();
 }
 
-// One 32 Hz frame, as main.c runs it: stopped until the button goes down,
-// then one call to the firmware per frame until it says it can stop again.
-function frame() {
-  if (!awake && !buttonDown) return;
-  awake = firmware.app_frame(buttonDown) !== 0;
-  duties = CHANNELS.map((_, channel) => firmware.app_duty(channel));
+// Let `seconds` of sound reach the firmware.
+function advance(seconds) {
+  if (!firmware) return;
+  const counts = countsFor(+levelSlider.value);
+  if (live) {
+    const rate = audio.sampleRate;
+    owed += seconds * rate;
+    const n = Math.min(Math.floor(owed), live.data.length);
+    owed -= Math.floor(owed);
+    live.analyser.getFloatTimeDomainData(live.data);       // the newest samples are at the end
+    microphone.feed(live.data, live.data.length - n, live.data.length, counts, onSample);
+    return;
+  }
+  owed += seconds * RATE;
+  let n = Math.floor(owed);
+  owed -= n;
+  if (!samples) { microphone.feed(null, 0, n, counts, onSample); return; }
+  if (player && audio.state === 'running') {
+    // Keep to what the loudspeaker is playing, if the two clocks drift apart.
+    // (Until the first click on the page the browser keeps the sound off.)
+    const playing = Math.floor((audio.currentTime - playerStarted) * RATE) % samples.length;
+    let ahead = (position - playing) % samples.length;
+    if (ahead > samples.length / 2) ahead -= samples.length;
+    if (ahead < -samples.length / 2) ahead += samples.length;
+    if (Math.abs(ahead) > 0.1 * RATE) position = playing;
+  }
+  while (n > 0) {
+    const run = Math.min(n, samples.length - position);
+    microphone.feed(samples, position, position + run, counts, onSample);
+    position = (position + run) % samples.length;
+    n -= run;
+  }
+}
+
+function stopSound() {
+  if (player) { player.stop(); player.disconnect(); player = null; }
+  if (live) { live.stream.getTracks().forEach(track => track.stop()); live = null; }
+}
+
+function play() {
+  if (player) { player.stop(); player.disconnect(); player = null; }
+  if (!samples || !hearBox.checked || !firmware) return;
+  audio ??= new AudioContext();
+  audio.resume();
+  const buffer = audio.createBuffer(1, samples.length, RATE);
+  buffer.copyToChannel(samples, 0);
+  player = audio.createBufferSource();
+  player.buffer = buffer;
+  player.loop = true;
+  const volume = audio.createGain();
+  volume.gain.value = 0.4;
+  player.connect(volume).connect(audio.destination);
+  player.start(0, position / RATE);
+  playerStarted = audio.currentTime - position / RATE;
+  // If the browser only lets the sound start later, start it from where the firmware is by then.
+  if (audio.state !== 'running') audio.onstatechange = () => { audio.onstatechange = null; play(); };
+}
+
+async function setSound(id) {
+  stopSound();
+  sound = SOUNDS.find(s => s.id === id) ?? SOUNDS[0];
+  soundSelect.value = sound.id;
+  samples = soundBuffer(sound.id);
+  position = 0; owed = 0;
+  microphone = new Microphone(RATE);
+  recent.length = 0; life = null;
+  if (sound.id === 'mic') {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+      });
+      audio ??= new AudioContext();
+      await audio.resume();
+      const analyser = audio.createAnalyser();
+      analyser.fftSize = 8192;
+      audio.createMediaStreamSource(stream).connect(analyser);
+      microphone = new Microphone(audio.sampleRate);
+      live = { stream, analyser, data: new Float32Array(analyser.fftSize) };
+    } catch (error) {
+      hint.textContent = 'No microphone: ' + error.message;
+      return setSound('quiet');
+    }
+  }
+  play();
+}
+
+async function setPower(on) {
+  powerButton.classList.toggle('on', on);
+  powerButton.setAttribute('aria-pressed', on);
+  powerButton.textContent = on ? 'Switch: on' : 'Switch: off';
+  if (on) {
+    const fresh = (await WebAssembly.instantiate(firmwareBytes, {})).instance.exports;
+    frames = 0; owed = 0;
+    microphone = new Microphone(live ? audio.sampleRate : RATE);
+    firmware = fresh;
+    play();
+  } else {
+    firmware = null;
+    duties = [0, 0, 0, 0, 0]; loudness = [0, 0, 0];
+    if (player) { player.stop(); player.disconnect(); player = null; }
+  }
+  recent.length = 0; life = null;
+}
+
+function showLevel() {
+  const db = +levelSlider.value;
+  levelSlider.nextElementSibling.textContent = db + ' dB SPL';
+  levelSlider.title = 'Loudest moments of the sound at the board. Quiet talk at 1 m is about 55, normal talk 65, '
+    + 'music in a room 75 to 85. About ' + Math.round(countsFor(db)) + ' ADC counts of swing, if the microphone '
+    + 'and amplifier behave as their datasheets say.';
+}
+
+const scope = document.getElementById('scope').getContext('2d');
+function showScope() {
+  const { width, height } = scope.canvas;
+  let swing = 40;
+  for (let k = 0; k < SCOPE_FRAMES; k++)
+    swing = Math.max(swing, scopeHigh[k] - REST, REST - scopeLow[k]);
+  const y = adc => height / 2 - (adc - REST) / swing * (height / 2 - 3);
+  scope.clearRect(0, 0, width, height);
+  scope.fillStyle = '#1d2638';
+  scope.fillRect(0, height / 2, width, 1);
+  scope.fillStyle = '#5b8cff';
+  const column = width / SCOPE_FRAMES;
+  for (let k = 0; k < SCOPE_FRAMES; k++) {
+    const at = (scopeAt + k) % SCOPE_FRAMES;       // oldest first
+    const top = y(scopeHigh[at]), bottom = y(scopeLow[at]);
+    scope.fillRect(k * column, top, column, Math.max(1, bottom - top));
+  }
+  const clipped = swing >= REST ? ', clipping' : '';
+  const text = 'ADC, last 8 s: ±' + Math.round(swing) + ' counts full height' + clipped;
+  if (rangeLine.textContent !== text) rangeLine.textContent = text;
 }
 
 function show() {
   CHANNELS.forEach((channel, index) => {
-    const share = duties[index] / 128;       // 1 at the firmware's 50% duty cap
+    const share = duties[index] / (PWM_PERIOD / 2);       // 1 would be half of the time on
     for (const led of channel.leds)
       if (leds[led]) leds[led].material.uniforms.uPower.value = share * GLOW_GAIN;
-    dutyCells[index].textContent = (duties[index] / 256 * 100).toFixed(1) + ' %';
+    dutyCells[index].textContent = (duties[index] / PWM_PERIOD * 100).toFixed(1) + ' %';
   });
+  bandCells.forEach((cell, band) => {
+    cell.bar.style.width = loudness[band] / 32 * 100 + '%';
+    cell.value.textContent = loudness[band];
+  });
+  showScope();
   showBattery();
-  if (firmware.app_lit() !== 0) {
-    const pattern = firmware.app_pattern();
-    statusLine.textContent = 'On: ' + PATTERNS[pattern] + ' (pattern ' + (pattern + 1) + ' of ' + PATTERNS.length + ')';
-    hint.textContent = 'Short press for the next pattern. Hold 1.2 s to turn off. Drag to turn the board.';
-  } else {
-    statusLine.textContent = buttonDown ? 'Off: keep holding…' : 'Off: MCU in Stop mode';
-    hint.textContent = 'Hold the button on the board for 1.2 s to turn on. Drag to turn the board.';
-  }
+  let status;
+  if (!firmware) status = 'Off: the slide switch disconnects the cell';
+  else if (frames < BOOT_FRAMES) status = 'On: start-up sweep, not listening yet';
+  else status = 'On: ' + sound.name + ': ' + sound.about;
+  if (statusLine.textContent !== status) statusLine.textContent = status;
 }
 
 // ---- battery -------------------------------------------------------------
-// How long a CR2032 lasts in each pattern: battery.js works it out from a
-// minute of the pattern, played on a second copy of the firmware.
+// battery.js works out how long a CR2032 lasts from the LED duties of the
+// last minute, so the answer is for the sound that is playing.
 const batteryLine = document.getElementById('battery');
-let firmwareBytes;
-const lives = [];                // per pattern: { typical, low, high }, see battery.js
+const recent = [];               // duties of every 4th frame, newest last
+const RECENT_MOST = 480;         // one minute
+let life = null;                 // { typical, low, high }, see battery.js
 let batteryShown = '';
 
-async function estimateLives() {
-  for (let pattern = 0; pattern < PATTERNS.length; pattern++) {
-    const copy = (await WebAssembly.instantiate(firmwareBytes, {})).instance.exports;
-    for (let k = 0; k < 40; k++) copy.app_frame(true);     // hold the button: on
-    for (let k = 0; k < 2; k++) copy.app_frame(false);
-    for (let presses = 0; copy.app_pattern() !== pattern && presses < PATTERNS.length; presses++) {
-      for (let k = 0; k < 3; k++) copy.app_frame(true);
-      for (let k = 0; k < 3; k++) copy.app_frame(false);
-    }
-    const frames = [];
-    for (let k = 0; k < 2048; k++) {
-      copy.app_frame(false);
-      if (k % 4 === 0) frames.push(CHANNELS.map((_, channel) => copy.app_duty(channel)));
-    }
-    lives[pattern] = {
-      typical: estimate(frames), low: estimate(frames, VF_LOW), high: estimate(frames, VF_HIGH),
-    };
-    await new Promise(resolve => setTimeout(resolve));       // keep the page moving
+function noteForBattery() {
+  if (frames < BOOT_FRAMES) return;
+  if (frames % 4 === 0) {
+    recent.push(duties);
+    if (recent.length > RECENT_MOST) recent.shift();
+  }
+  if (frames % 64 === 0 && recent.length >= 32) {
+    life = { typical: estimate(recent), low: estimate(recent, VF_LOW), high: estimate(recent, VF_HIGH) };
   }
 }
 
 const hours = h => h >= 100 ? Math.round(h / 10) * 10 : Math.round(h);
 function showBattery() {
   let text;
-  if (firmware.app_lit() === 0) {
-    text = 'Battery: about 1.5 µA when off, which a CR2032 can supply for years.';
+  if (!firmware) {
+    text = 'Battery: nothing is drawn while the switch is off.';
   } else {
-    const life = lives[firmware.app_pattern()];
     text = 'Battery: ' + drawNow(duties).toFixed(1) + ' mA now';
-    if (life) {
-      text += ', ' + life.typical.ma.toFixed(1) + ' mA average. A CR2032 lasts about '
-        + hours(life.typical.toHalf) + ' h to half brightness (' + hours(life.low.toHalf) + ' to '
-        + hours(life.high.toHalf) + ' h), ' + hours(life.typical.toDark) + ' h until dark: '
-        + Math.round(life.typical.toHalf / 4) + ' evenings of 4 h.';
+    if (life && !life.typical.lights) {
+      text += ', ' + life.typical.ma.toFixed(1) + ' mA average with the LEDs dark: a CR2032 lasts about '
+        + hours(CAPACITY_MAH / BASE_MA) + ' h.';
+    } else if (life) {
+      text += ', ' + life.typical.ma.toFixed(1) + ' mA average over the last ' + Math.round(recent.length / 8)
+        + ' s. With this sound all the time a CR2032 lasts about ' + hours(life.typical.toHalf)
+        + ' h to half brightness (' + hours(life.low.toHalf) + ' to ' + hours(life.high.toHalf) + ' h), '
+        + hours(life.typical.toDark) + ' h until dark.';
     }
   }
   if (text !== batteryShown) batteryLine.textContent = batteryShown = text;
 }
 
 // ---- input ---------------------------------------------------------------
-const raycaster = new THREE.Raycaster();
-function overButton(event) {
-  const box = canvas.getBoundingClientRect();
-  raycaster.setFromCamera(new THREE.Vector2(
-    (event.clientX - box.left) / box.width * 2 - 1,
-    -(event.clientY - box.top) / box.height * 2 + 1), camera);
-  return raycaster.intersectObjects(buttonMeshes, false).length > 0;
-}
-// Before OrbitControls sees it: a press on the button must not turn the board.
-canvas.addEventListener('pointerdown', event => {
-  if (!overButton(event)) return;
-  controls.enabled = false;
-  canvas.setPointerCapture(event.pointerId);
-  setButton(true);
-}, { capture: true });
-for (const type of ['pointerup', 'pointercancel'])
-  canvas.addEventListener(type, () => { setButton(false); controls.enabled = true; });
-canvas.addEventListener('pointermove', event => {
-  if (event.buttons === 0) canvas.style.cursor = overButton(event) ? 'pointer' : 'grab';
-});
-
-pressButton.addEventListener('pointerdown', event => {
-  pressButton.setPointerCapture(event.pointerId);
-  setButton(true);
-  event.preventDefault();
-});
-for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
-  pressButton.addEventListener(type, () => setButton(false));
-pressButton.addEventListener('contextmenu', event => event.preventDefault());
-
-function isPressKey(event) {
-  return event.code === 'Space' || (event.code === 'Enter' && event.target === pressButton);
-}
-window.addEventListener('keydown', event => {
-  if (!isPressKey(event) || event.target === roomSlider) return;
-  event.preventDefault();
-  if (!event.repeat) setButton(true);
-});
-window.addEventListener('keyup', event => {
-  if (isPressKey(event)) { event.preventDefault(); setButton(false); }
-});
-window.addEventListener('blur', () => setButton(false));
+powerButton.addEventListener('click', () => setPower(!firmware));
+soundSelect.addEventListener('change', () => setSound(soundSelect.value));
+levelSlider.addEventListener('input', showLevel);
+hearBox.addEventListener('change', play);
 document.getElementById('front').addEventListener('click', () => lookFrom(0, 0, 215));
 document.getElementById('back').addEventListener('click', () => lookFrom(0, 0, -215));
 
 // ---- run -----------------------------------------------------------------
 async function start() {
   firmwareBytes = Uint8Array.from(atob(FIRMWARE_WASM), c => c.charCodeAt(0));
-  firmware = (await WebAssembly.instantiate(firmwareBytes, {})).instance.exports;
-  estimateLives();
+  showLevel();
   await loadModel();
   setUpGlow();
   resize();
+  await setPower(true);
 
-  let last = performance.now(), owed = 0;
+  let last = performance.now();
   renderer.setAnimationLoop(now => {
-    owed = Math.min(owed + now - last, 500);       // do not race to catch up after a pause
+    advance(Math.min(now - last, 250) / 1000);     // do not race to catch up after a pause
     last = now;
-    for (; owed >= FRAME_MS; owed -= FRAME_MS) frame();
     show();
     controls.update();
     if (glow) glow.update();
     composer.render();
   });
-  window.sim = { setButton, frame, lookFrom, camera, controls };   // for poking at from the console
+  // For poking at from the console.
+  window.sim = { setSound, setPower, advance, lookFrom, camera, controls,
+    get state() { return { frames, duties, loudness, sound: sound.id }; } };
 }
 start().catch(error => { statusLine.textContent = 'Could not start: ' + error.message; console.error(error); });
 </script>

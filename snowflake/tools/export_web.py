@@ -82,8 +82,6 @@ for o in [o for o in scene.objects if o.type == 'MESH']:
     elif size.x > 70 and lo.z > -0.005 and hi.z < 1.54:
         retint(o, fr4)
         o.name = 'fr4'
-    elif math.hypot(mid.x, mid.y) < 1 and lo.z > 1.5:
-        o.name = 'button'
 
 white = plain('led body', (0.8, 0.8, 0.78))
 lens = plain('led lens', (0.85, 0.9, 1.0), 0.2)

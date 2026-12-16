@@ -15,17 +15,14 @@
 #   make program  programming station: press the spring-pin probe on a board,
 #                 it programs and checks it and says when to let go (needs uv)
 #   make ledtest  same station, but loads a test firmware that holds all six
-#                 LEDs on at full brightness (button held = LEDs off), to
-#                 find out why a board is not working. Load the real firmware
-#                 again afterwards with make program.
+#                 LEDs on at full brightness, to find out why a board is not
+#                 working. Load the real firmware again afterwards with
+#                 make program.
 #   make diagnose show what the probe sees on the SWD wires, once a second
-#   make test     run app.c's button and pattern logic on this computer (needs cc)
+#   make test     run app.c's audio and LED logic on this computer, fed with
+#                 test tones (needs cc)
 #   make sim      build app.c as WebAssembly into the simulator page,
 #                 ../snowflake/sim/firmware.js (needs clang and wasm-ld)
-#
-# Bring-up build that lights up straight after reset, without a long press:
-#
-#   make clean flash EXTRA_CFLAGS=-DSTART_ON
 
 CROSS  ?= arm-none-eabi-
 TARGET ?= py32f002bx5
@@ -67,10 +64,9 @@ ledtest: $(BUILD)/test.bin
 diagnose:
 	./program.py --diagnose
 
-# A short auto-off, so the test can reach it.
 test: test.c app.c app.h
 	@mkdir -p $(BUILD)
-	$(CC) -std=gnu11 -Wall -Wextra -Wno-override-init -DAUTO_OFF_FRAMES=640u test.c app.c -o $(BUILD)/test
+	$(CC) -std=gnu11 -O1 -Wall -Wextra -Wno-override-init test.c app.c -lm -o $(BUILD)/test
 	$(BUILD)/test
 
 sim: $(SIM)
@@ -79,8 +75,8 @@ $(BUILD)/app.wasm: app.c app.h Makefile
 	@mkdir -p $(BUILD)
 	clang --target=wasm32 -O2 -std=gnu11 -Wall -Wextra -Wno-initializer-overrides \
 	    -ffreestanding -nostdlib -Wl,--no-entry \
-	    -Wl,--export=app_frame -Wl,--export=app_lit -Wl,--export=app_duty \
-	    -Wl,--export=app_pattern app.c -o $@
+	    -Wl,--export=app_sample -Wl,--export=app_frame -Wl,--export=app_duty \
+	    -Wl,--export=app_loudness app.c -o $@
 
 $(SIM): $(BUILD)/app.wasm
 	@mkdir -p $(dir $@)
