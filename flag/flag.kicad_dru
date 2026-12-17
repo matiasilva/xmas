@@ -1,0 +1,8 @@
+(version 1)
+
+# A reverse-mount LED's pads sit right beside its own slot, and KiCad counts
+# an NPTH slot as board edge. Everything else keeps the 0.5 mm edge clearance.
+(rule "Reverse-mount LED pads beside their slot"
+	(condition "A.Type == 'Pad' && A.memberOfFootprint('D*')")
+	(constraint edge_clearance (min 0.2mm))
+)

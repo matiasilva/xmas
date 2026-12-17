@@ -1,0 +1,135 @@
+(footprint "BatteryClip_MYOUNG_MY-2032-16"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "CR2032 SMT battery clip, MYOUNG MY-2032-16 (LCSC C2902340). Pad 1 = clip (+), pad 2 = bare contact under the cell (-). Tab lands are 3.0 x 3.5 mm (narrow, 2.5 mm tab) and 3.0 x 5.0 mm (wide, 4.0 mm notched tab), as in the MYOUNG PCB layout drawing. The wide tab is at +x")
+	(tags "battery clip CR2032 coin cell")
+	(property "Reference" "REF**"
+		(at 0 -6.2 0)
+		(layer "F.Fab")
+		(uuid "93ae8a5e-ac4c-48ac-82c2-842c241dbdcd")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "CR2032"
+		(at 0 6.2 0)
+		(layer "F.Fab")
+		(uuid "b85d45f1-d003-4561-a6b0-12f7688fd969")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "900aa32c-b9ad-4f6c-9514-ee3a7ef39e4b")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "b6cba653-8a6c-410e-a0c1-0d0d4a6600cd")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_poly
+		(pts
+			(xy 13.2 -2.75) (xy 13.2 2.75) (xy 9.874208 2.75) (xy 9.674872 3.385165) (xy 9.434725 4.006052) (xy 9.154781 4.61004)
+			(xy 8.836221 5.194583) (xy 8.480388 5.757214) (xy 8.088783 6.29556) (xy 7.663059 6.80735) (xy 7.20501 7.290426)
+			(xy 6.71657 7.74275) (xy 6.199798 8.162413) (xy 5.656874 8.547646) (xy 5.090089 8.896824) (xy 4.501833 9.208474)
+			(xy 3.894587 9.48128) (xy 3.270914 9.714093) (xy 2.633443 9.905931) (xy 1.984864 10.055984) (xy 1.327912 10.163618)
+			(xy 0.665359 10.228381) (xy 0 10.25) (xy -0.665359 10.228381) (xy -1.327912 10.163618) (xy -1.984864 10.055984)
+			(xy -2.633443 9.905931) (xy -3.270914 9.714093) (xy -3.894587 9.48128) (xy -4.501833 9.208474) (xy -5.090089 8.896824)
+			(xy -5.656874 8.547646) (xy -6.199798 8.162413) (xy -6.71657 7.74275) (xy -7.20501 7.290426) (xy -7.663059 6.80735)
+			(xy -8.088783 6.29556) (xy -8.480388 5.757214) (xy -8.836221 5.194583) (xy -9.154781 4.61004) (xy -9.434725 4.006052)
+			(xy -9.674872 3.385165) (xy -9.874208 2.75) (xy -13.2 2.75) (xy -13.2 -2.75) (xy -9.874208 -2.75)
+			(xy -9.674872 -3.385165) (xy -9.434725 -4.006052) (xy -9.154781 -4.61004) (xy -8.836221 -5.194583)
+			(xy -8.480388 -5.757214) (xy -8.088783 -6.29556) (xy -7.663059 -6.80735) (xy -7.20501 -7.290426)
+			(xy -6.71657 -7.74275) (xy -6.199798 -8.162413) (xy -5.656874 -8.547646) (xy -5.090089 -8.896824)
+			(xy -4.501833 -9.208474) (xy -3.894587 -9.48128) (xy -3.270914 -9.714093) (xy -2.633443 -9.905931)
+			(xy -1.984864 -10.055984) (xy -1.327912 -10.163618) (xy -0.665359 -10.228381) (xy 0 -10.25) (xy 0.665359 -10.228381)
+			(xy 1.327912 -10.163618) (xy 1.984864 -10.055984) (xy 2.633443 -9.905931) (xy 3.270914 -9.714093)
+			(xy 3.894587 -9.48128) (xy 4.501833 -9.208474) (xy 5.090089 -8.896824) (xy 5.656874 -8.547646) (xy 6.199798 -8.162413)
+			(xy 6.71657 -7.74275) (xy 7.20501 -7.290426) (xy 7.663059 -6.80735) (xy 8.088783 -6.29556) (xy 8.480388 -5.757214)
+			(xy 8.836221 -5.194583) (xy 9.154781 -4.61004) (xy 9.434725 -4.006052) (xy 9.674872 -3.385165) (xy 9.874208 -2.75)
+		)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "87c7f7d8-7797-41a0-be42-9bfeba03917b")
+	)
+	(fp_rect
+		(start -9.6 -4.5)
+		(end 9.6 4.5)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "2c667bf3-ce97-43cd-aa71-169a9458528d")
+	)
+	(fp_circle
+		(center 0 0)
+		(end 10 0)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "1450ab5f-4520-4073-9b84-53dc9473d703")
+	)
+	(pad "1" smd rect
+		(at -11.45 0)
+		(size 3 3.5)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "430c7997-f5cb-4818-8462-5d7906246ab8")
+	)
+	(pad "1" smd rect
+		(at 11.45 0)
+		(size 3 5)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "0f30f977-6e5e-418c-9f04-d23bd232a015")
+	)
+	(pad "2" smd circle
+		(at 0 0)
+		(size 10 10)
+		(layers "F.Cu" "F.Mask")
+		(uuid "daff68ce-b38a-4a86-9cbe-996667fc89ff")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/tree.3dshapes/MY-2032-16.step"
+		(offset
+			(xyz 0 0 3.75)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)
